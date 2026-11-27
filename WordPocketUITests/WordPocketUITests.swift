@@ -219,8 +219,15 @@ class WordPocketUITests: XCTestCase {
         let table = app.tables.element(boundBy: 0)
         waitFor(table)
         let start = Date()
-        for _ in 0..<8 { table.swipeUp(velocity: .fast) }
-        for _ in 0..<8 { table.swipeDown(velocity: .fast) }
+        // CI 模拟器较慢时，快速滑动偶尔会被识别成点击而进入详情页；遇到就先返回再继续滑
+        func backToListIfNeeded() {
+            let detail = app.navigationBars["单词详情"]
+            if detail.exists { detail.buttons.element(boundBy: 0).tap() }
+            waitFor(app.navigationBars["全部词库"])
+        }
+        for _ in 0..<8 { backToListIfNeeded(); app.tables.element(boundBy: 0).swipeUp(velocity: .fast) }
+        for _ in 0..<8 { backToListIfNeeded(); app.tables.element(boundBy: 0).swipeDown(velocity: .fast) }
+        backToListIfNeeded()
         let elapsed = Date().timeIntervalSince(start)
         shot("324条词库滚动后")
         print("UITEST_SCROLL 16 次快速滑动耗时 \(elapsed) 秒")

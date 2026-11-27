@@ -1,0 +1,186 @@
+diff -ru orig/WordPocket/WordPocket/App/Compat.swift /workspace/projects/c655f880-b841-445a-a237-d9477ccb513f/app/WordPocket/WordPocket/App/Compat.swift
+--- orig/WordPocket/WordPocket/App/Compat.swift	2026-11-27 16:20:40.000000000 +0000
++++ /workspace/projects/c655f880-b841-445a-a237-d9477ccb513f/app/WordPocket/WordPocket/App/Compat.swift	2026-11-27 08:52:34.129217229 +0000
+@@ -15,7 +15,9 @@
+ 
+ // MARK: - 富文本属性键
+ 
+-#if swift(>=4.0)
++#if swift(>=4.2)
++typealias AttributeDictionary = [NSAttributedString.Key: Any]
++#elseif swift(>=4.0)
+ typealias AttributeDictionary = [NSAttributedStringKey: Any]
+ #else
+ typealias AttributeDictionary = [String: Any]
+@@ -29,7 +31,11 @@
+ #endif
+ 
+ enum TextAttribute {
+-    #if swift(>=4.0)
++    #if swift(>=4.2)
++    static let font = NSAttributedString.Key.font
++    static let foregroundColor = NSAttributedString.Key.foregroundColor
++    static let paragraphStyle = NSAttributedString.Key.paragraphStyle
++    #elseif swift(>=4.0)
+     static let font = NSAttributedStringKey.font
+     static let foregroundColor = NSAttributedStringKey.foregroundColor
+     static let paragraphStyle = NSAttributedStringKey.paragraphStyle
+@@ -44,7 +50,11 @@
+ enum TextPainter {
+ 
+     static func size(of text: String, attributes: AttributeDictionary) -> CGSize {
++        #if swift(>=4.0)
++        return (text as NSString).size(withAttributes: attributes)
++        #else
+         return (text as NSString).size(attributes: attributes)
++        #endif
+     }
+ 
+     static func draw(_ text: String, at point: CGPoint, attributes: AttributeDictionary) {
+@@ -130,10 +140,21 @@
+     static func configurePlaybackSession() throws {
+         let session = AVAudioSession.sharedInstance()
+         #if swift(>=4.2)
+-        try session.setCategory(AVAudioSession.Category.playback, with: .duckOthers)
++        // Xcode 10+ 的 SDK 中 setCategory(_:with:) 在 Swift 里不可用，改用 iOS 10 起就有的 mode/options 版本
++        try session.setCategory(.playback, mode: .default, options: .duckOthers)
+         #else
+         try session.setCategory(AVAudioSessionCategoryPlayback, with: .duckOthers)
+         #endif
+         try session.setActive(true)
+     }
+ }
++
++// MARK: - 枚举改名（Swift 4.2 起嵌套进所属类型）
++
++#if swift(>=4.2)
++typealias CellStyleCompat = UITableViewCell.CellStyle
++typealias AnimationOptionsCompat = UIView.AnimationOptions
++#else
++typealias CellStyleCompat = UITableViewCellStyle
++typealias AnimationOptionsCompat = UIViewAnimationOptions
++#endif
+diff -ru orig/WordPocket/WordPocket/Controllers/TodayStudyViewController.swift /workspace/projects/c655f880-b841-445a-a237-d9477ccb513f/app/WordPocket/WordPocket/Controllers/TodayStudyViewController.swift
+--- orig/WordPocket/WordPocket/Controllers/TodayStudyViewController.swift	2026-11-27 16:14:30.000000000 +0000
++++ /workspace/projects/c655f880-b841-445a-a237-d9477ccb513f/app/WordPocket/WordPocket/Controllers/TodayStudyViewController.swift	2026-11-27 08:52:34.133417671 +0000
+@@ -429,7 +429,7 @@
+ 
+     @objc private func flipTapped() {
+         showingMeaning = !showingMeaning
+-        let options: UIViewAnimationOptions = showingMeaning ? .transitionFlipFromRight : .transitionFlipFromLeft
++        let options: AnimationOptionsCompat = showingMeaning ? .transitionFlipFromRight : .transitionFlipFromLeft
+         UIView.transition(with: cardView, duration: 0.4, options: [options, .showHideTransitionViews], animations: {
+             self.applyCardFace()
+         }, completion: nil)
+diff -ru orig/WordPocket/WordPocket/Services/DictionaryService.swift /workspace/projects/c655f880-b841-445a-a237-d9477ccb513f/app/WordPocket/WordPocket/Services/DictionaryService.swift
+--- orig/WordPocket/WordPocket/Services/DictionaryService.swift	2026-11-27 15:51:30.000000000 +0000
++++ /workspace/projects/c655f880-b841-445a-a237-d9477ccb513f/app/WordPocket/WordPocket/Services/DictionaryService.swift	2026-11-27 08:51:48.789303277 +0000
+@@ -65,7 +65,9 @@
+         configuration.timeoutIntervalForRequest = AppConfig.requestTimeout
+         configuration.timeoutIntervalForResource = AppConfig.requestTimeout * 2
+         configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
+-        session = URLSession(configuration: configuration, delegate: self, delegateQueue: nil)
++        // 回调放到主队列：completion 里会直接刷新 UIKit 控件（指示器、输入框、弹窗），
++        // 必须在主线程执行；同时让 task / buffer / completion 只在主线程读写，避免数据竞争。
++        session = URLSession(configuration: configuration, delegate: self, delegateQueue: OperationQueue.main)
+     }
+ 
+     deinit {
+@@ -121,6 +123,10 @@
+                     dataTask: URLSessionDataTask,
+                     didReceive response: URLResponse,
+                     completionHandler: @escaping (URLSession.ResponseDisposition) -> Void) {
++        guard dataTask === self.task else {
++            completionHandler(.cancel)
++            return
++        }
+         if let http = response as? HTTPURLResponse {
+             statusCode = http.statusCode
+         }
+@@ -128,10 +134,14 @@
+     }
+ 
+     func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
++        // 只接收当前任务的数据，已被取消的旧任务残留回调直接忽略
++        guard dataTask === self.task else { return }
+         buffer.append(data)
+     }
+ 
+     func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
++        // 旧任务（已被 cancel() 或新请求替换）的结束回调不能消费新请求的 completion
++        guard task === self.task else { return }
+         // 请求结束，先清空任务引用，避免循环引用与重复回调
+         let callback = completion
+         completion = nil
+diff -ru orig/WordPocket/WordPocket/Store/WordStore.swift /workspace/projects/c655f880-b841-445a-a237-d9477ccb513f/app/WordPocket/WordPocket/Store/WordStore.swift
+--- orig/WordPocket/WordPocket/Store/WordStore.swift	2026-11-27 16:01:22.000000000 +0000
++++ /workspace/projects/c655f880-b841-445a-a237-d9477ccb513f/app/WordPocket/WordPocket/Store/WordStore.swift	2026-11-27 08:50:48.163372873 +0000
+@@ -117,7 +117,10 @@
+         var buckets: [String: [Word]] = [:]
+         for word in list {
+             let letter = word.spelling.firstLetter
+-            buckets[letter, default: []].append(word)
++            // Swift 3 无 Dictionary(default:) 下标，用取出-追加-写回的写法
++            var bucket = buckets[letter] ?? []
++            bucket.append(word)
++            buckets[letter] = bucket
+         }
+         let letters = buckets.keys.sorted { lhs, rhs in
+             // "#" 永远排在最后
+@@ -172,14 +175,19 @@
+     }
+ 
+     func update(_ word: Word) {
+-        if let index = words.firstIndex(where: { $0.id == word.id }) {
++        #if swift(>=4.2)
++        let found = words.firstIndex(where: { $0.id == word.id })
++        #else
++        let found = words.index(where: { $0.id == word.id })
++        #endif
++        if let index = found {
+             words[index] = word
+             sortAndSave()
+         }
+     }
+ 
+     func remove(word: Word) {
+-        words.removeAll { $0.id == word.id }
++        words = words.filter { $0.id != word.id }
+         markDirty()
+     }
+ 
+diff -ru orig/WordPocket/WordPocket/Views/WordCardCell.swift /workspace/projects/c655f880-b841-445a-a237-d9477ccb513f/app/WordPocket/WordPocket/Views/WordCardCell.swift
+--- orig/WordPocket/WordPocket/Views/WordCardCell.swift	2026-11-27 15:43:54.000000000 +0000
++++ /workspace/projects/c655f880-b841-445a-a237-d9477ccb513f/app/WordPocket/WordPocket/Views/WordCardCell.swift	2026-11-27 08:52:34.131494781 +0000
+@@ -26,7 +26,7 @@
+ 
+     // MARK: - 初始化
+ 
+-    override init(style: UITableViewCellStyle, reuseIdentifier: String?) {
++    override init(style: CellStyleCompat, reuseIdentifier: String?) {
+         super.init(style: style, reuseIdentifier: reuseIdentifier)
+         setupUI()
+     }
+diff -ru orig/WordPocket/WordPocketTests/WordPocketTests.swift /workspace/projects/c655f880-b841-445a-a237-d9477ccb513f/app/WordPocket/WordPocketTests/WordPocketTests.swift
+--- orig/WordPocket/WordPocketTests/WordPocketTests.swift	2026-11-27 16:33:08.000000000 +0000
++++ /workspace/projects/c655f880-b841-445a-a237-d9477ccb513f/app/WordPocket/WordPocketTests/WordPocketTests.swift	2026-11-27 08:50:48.165470572 +0000
+@@ -179,7 +179,7 @@
+     func testRegisterValidation() {
+         // 用 UUID 生成唯一用户名，避免重复运行时与历史数据冲突
+         let raw = UUID().uuidString.replacingOccurrences(of: "-", with: "")
+-        let name = "unit" + String(raw.prefix(8))
++        let name = "unit" + (raw as NSString).substring(to: 8)
+ 
+         let ok = UserStore.shared.register(username: name, password: "123456", confirm: "123456")
+         if case .success(let user) = ok {
+@@ -294,7 +294,9 @@
+     static func group(_ words: [Word]) -> [WordSection] {
+         var buckets: [String: [Word]] = [:]
+         for word in words {
+-            buckets[word.spelling.firstLetter, default: []].append(word)
++            var bucket = buckets[word.spelling.firstLetter] ?? []
++            bucket.append(word)
++            buckets[word.spelling.firstLetter] = bucket
+         }
+         let letters = buckets.keys.sorted()
+         return letters.map { WordSection(letter: $0, words: buckets[$0] ?? []) }

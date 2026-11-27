@@ -1,0 +1,711 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 48;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		000000000000000000000003 /* AppConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000002 /* AppConfig.swift */; };
+		000000000000000000000005 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000004 /* AppDelegate.swift */; };
+		000000000000000000000007 /* Compat.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000006 /* Compat.swift */; };
+		000000000000000000000009 /* Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000008 /* Extensions.swift */; };
+		00000000000000000000000B /* RootTabBarController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000000A /* RootTabBarController.swift */; };
+		00000000000000000000000D /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000000C /* Theme.swift */; };
+		000000000000000000000010 /* StudyRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000000F /* StudyRecord.swift */; };
+		000000000000000000000012 /* User.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000011 /* User.swift */; };
+		000000000000000000000014 /* Word.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000013 /* Word.swift */; };
+		000000000000000000000017 /* SettingsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000016 /* SettingsStore.swift */; };
+		000000000000000000000019 /* Storage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000018 /* Storage.swift */; };
+		00000000000000000000001B /* StudyStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000001A /* StudyStore.swift */; };
+		00000000000000000000001D /* UserStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000001C /* UserStore.swift */; };
+		00000000000000000000001F /* WordStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000001E /* WordStore.swift */; };
+		000000000000000000000022 /* AudioService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000021 /* AudioService.swift */; };
+		000000000000000000000024 /* DictionaryService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000023 /* DictionaryService.swift */; };
+		000000000000000000000027 /* BarChartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000026 /* BarChartView.swift */; };
+		000000000000000000000029 /* IconFactory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000028 /* IconFactory.swift */; };
+		00000000000000000000002B /* StarRatingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000002A /* StarRatingView.swift */; };
+		00000000000000000000002D /* WordCardCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000002C /* WordCardCell.swift */; };
+		000000000000000000000030 /* AboutViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000002F /* AboutViewController.swift */; };
+		000000000000000000000032 /* AddWordViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000031 /* AddWordViewController.swift */; };
+		000000000000000000000034 /* CheckInViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000033 /* CheckInViewController.swift */; };
+		000000000000000000000036 /* ForgotPasswordViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000035 /* ForgotPasswordViewController.swift */; };
+		000000000000000000000038 /* LoginViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000037 /* LoginViewController.swift */; };
+		00000000000000000000003A /* MineViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000039 /* MineViewController.swift */; };
+		00000000000000000000003C /* RegisterViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000003B /* RegisterViewController.swift */; };
+		00000000000000000000003E /* SettingsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000003D /* SettingsViewController.swift */; };
+		000000000000000000000040 /* StatsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000003F /* StatsViewController.swift */; };
+		000000000000000000000042 /* TodayStudyViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000041 /* TodayStudyViewController.swift */; };
+		000000000000000000000044 /* WordDetailViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000043 /* WordDetailViewController.swift */; };
+		000000000000000000000046 /* WordListViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000045 /* WordListViewController.swift */; };
+		000000000000000000000048 /* WrongBookViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000047 /* WrongBookViewController.swift */; };
+		00000000000000000000004B /* WordPocketTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000004A /* WordPocketTests.swift */; };
+		00000000000000000000004F /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000004E /* LaunchScreen.storyboard */; };
+		000000000000000000000101 /* WordPocketUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000100 /* WordPocketUITests.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		000000000000000000000002 /* AppConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppConfig.swift; sourceTree = "<group>"; };
+		000000000000000000000004 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		000000000000000000000006 /* Compat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Compat.swift; sourceTree = "<group>"; };
+		000000000000000000000008 /* Extensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Extensions.swift; sourceTree = "<group>"; };
+		00000000000000000000000A /* RootTabBarController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootTabBarController.swift; sourceTree = "<group>"; };
+		00000000000000000000000C /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		00000000000000000000000F /* StudyRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudyRecord.swift; sourceTree = "<group>"; };
+		000000000000000000000011 /* User.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = User.swift; sourceTree = "<group>"; };
+		000000000000000000000013 /* Word.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Word.swift; sourceTree = "<group>"; };
+		000000000000000000000016 /* SettingsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsStore.swift; sourceTree = "<group>"; };
+		000000000000000000000018 /* Storage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Storage.swift; sourceTree = "<group>"; };
+		00000000000000000000001A /* StudyStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudyStore.swift; sourceTree = "<group>"; };
+		00000000000000000000001C /* UserStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserStore.swift; sourceTree = "<group>"; };
+		00000000000000000000001E /* WordStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordStore.swift; sourceTree = "<group>"; };
+		000000000000000000000021 /* AudioService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioService.swift; sourceTree = "<group>"; };
+		000000000000000000000023 /* DictionaryService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DictionaryService.swift; sourceTree = "<group>"; };
+		000000000000000000000026 /* BarChartView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BarChartView.swift; sourceTree = "<group>"; };
+		000000000000000000000028 /* IconFactory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IconFactory.swift; sourceTree = "<group>"; };
+		00000000000000000000002A /* StarRatingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StarRatingView.swift; sourceTree = "<group>"; };
+		00000000000000000000002C /* WordCardCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordCardCell.swift; sourceTree = "<group>"; };
+		00000000000000000000002F /* AboutViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AboutViewController.swift; sourceTree = "<group>"; };
+		000000000000000000000031 /* AddWordViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddWordViewController.swift; sourceTree = "<group>"; };
+		000000000000000000000033 /* CheckInViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CheckInViewController.swift; sourceTree = "<group>"; };
+		000000000000000000000035 /* ForgotPasswordViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForgotPasswordViewController.swift; sourceTree = "<group>"; };
+		000000000000000000000037 /* LoginViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginViewController.swift; sourceTree = "<group>"; };
+		000000000000000000000039 /* MineViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MineViewController.swift; sourceTree = "<group>"; };
+		00000000000000000000003B /* RegisterViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RegisterViewController.swift; sourceTree = "<group>"; };
+		00000000000000000000003D /* SettingsViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsViewController.swift; sourceTree = "<group>"; };
+		00000000000000000000003F /* StatsViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsViewController.swift; sourceTree = "<group>"; };
+		000000000000000000000041 /* TodayStudyViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayStudyViewController.swift; sourceTree = "<group>"; };
+		000000000000000000000043 /* WordDetailViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordDetailViewController.swift; sourceTree = "<group>"; };
+		000000000000000000000045 /* WordListViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordListViewController.swift; sourceTree = "<group>"; };
+		000000000000000000000047 /* WrongBookViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WrongBookViewController.swift; sourceTree = "<group>"; };
+		00000000000000000000004A /* WordPocketTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordPocketTests.swift; sourceTree = "<group>"; };
+		00000000000000000000004C /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		00000000000000000000004D /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
+		000000000000000000000053 /* WordPocket.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = WordPocket.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		000000000000000000000054 /* WordPocketTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = WordPocketTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		000000000000000000000100 /* WordPocketUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordPocketUITests.swift; sourceTree = "<group>"; };
+		000000000000000000000103 /* WordPocketUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = WordPocketUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		000000000000000000000056 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		000000000000000000000059 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		000000000000000000000105 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		000000000000000000000050 = {
+			isa = PBXGroup;
+			children = (
+				000000000000000000000052 /* WordPocket */,
+				000000000000000000000049 /* WordPocketTests */,
+				000000000000000000000102 /* WordPocketUITests */,
+				000000000000000000000051 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		000000000000000000000052 /* WordPocket */ = {
+			isa = PBXGroup;
+			children = (
+				000000000000000000000001 /* App */,
+				00000000000000000000000E /* Models */,
+				000000000000000000000015 /* Store */,
+				000000000000000000000020 /* Services */,
+				000000000000000000000025 /* Views */,
+				00000000000000000000002E /* Controllers */,
+				00000000000000000000004E /* LaunchScreen.storyboard */,
+				00000000000000000000004C /* Info.plist */,
+			);
+			path = WordPocket;
+			sourceTree = "<group>";
+		};
+		000000000000000000000001 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				000000000000000000000002 /* AppConfig.swift */,
+				000000000000000000000004 /* AppDelegate.swift */,
+				000000000000000000000006 /* Compat.swift */,
+				000000000000000000000008 /* Extensions.swift */,
+				00000000000000000000000A /* RootTabBarController.swift */,
+				00000000000000000000000C /* Theme.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		00000000000000000000000E /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				00000000000000000000000F /* StudyRecord.swift */,
+				000000000000000000000011 /* User.swift */,
+				000000000000000000000013 /* Word.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		000000000000000000000015 /* Store */ = {
+			isa = PBXGroup;
+			children = (
+				000000000000000000000016 /* SettingsStore.swift */,
+				000000000000000000000018 /* Storage.swift */,
+				00000000000000000000001A /* StudyStore.swift */,
+				00000000000000000000001C /* UserStore.swift */,
+				00000000000000000000001E /* WordStore.swift */,
+			);
+			path = Store;
+			sourceTree = "<group>";
+		};
+		000000000000000000000020 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				000000000000000000000021 /* AudioService.swift */,
+				000000000000000000000023 /* DictionaryService.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		000000000000000000000025 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				000000000000000000000026 /* BarChartView.swift */,
+				000000000000000000000028 /* IconFactory.swift */,
+				00000000000000000000002A /* StarRatingView.swift */,
+				00000000000000000000002C /* WordCardCell.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		00000000000000000000002E /* Controllers */ = {
+			isa = PBXGroup;
+			children = (
+				00000000000000000000002F /* AboutViewController.swift */,
+				000000000000000000000031 /* AddWordViewController.swift */,
+				000000000000000000000033 /* CheckInViewController.swift */,
+				000000000000000000000035 /* ForgotPasswordViewController.swift */,
+				000000000000000000000037 /* LoginViewController.swift */,
+				000000000000000000000039 /* MineViewController.swift */,
+				00000000000000000000003B /* RegisterViewController.swift */,
+				00000000000000000000003D /* SettingsViewController.swift */,
+				00000000000000000000003F /* StatsViewController.swift */,
+				000000000000000000000041 /* TodayStudyViewController.swift */,
+				000000000000000000000043 /* WordDetailViewController.swift */,
+				000000000000000000000045 /* WordListViewController.swift */,
+				000000000000000000000047 /* WrongBookViewController.swift */,
+			);
+			path = Controllers;
+			sourceTree = "<group>";
+		};
+		000000000000000000000049 /* WordPocketTests */ = {
+			isa = PBXGroup;
+			children = (
+				00000000000000000000004A /* WordPocketTests.swift */,
+			);
+			path = WordPocketTests;
+			sourceTree = "<group>";
+		};
+		000000000000000000000051 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				000000000000000000000053 /* WordPocket.app */,
+				000000000000000000000054 /* WordPocketTests.xctest */,
+				000000000000000000000103 /* WordPocketUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		000000000000000000000102 /* WordPocketUITests */ = {
+			isa = PBXGroup;
+			children = (
+				000000000000000000000100 /* WordPocketUITests.swift */,
+			);
+			path = WordPocketUITests;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		00000000000000000000005B /* WordPocket */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 000000000000000000000061 /* Build configuration list for PBXNativeTarget "WordPocket" */;
+			buildPhases = (
+				000000000000000000000055 /* Sources */,
+				000000000000000000000056 /* Frameworks */,
+				000000000000000000000057 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = WordPocket;
+			productName = WordPocket;
+			productReference = 000000000000000000000053 /* WordPocket.app */;
+			productType = "com.apple.product-type.application";
+		};
+		00000000000000000000005C /* WordPocketTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 000000000000000000000062 /* Build configuration list for PBXNativeTarget "WordPocketTests" */;
+			buildPhases = (
+				000000000000000000000058 /* Sources */,
+				000000000000000000000059 /* Frameworks */,
+				00000000000000000000005A /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				00000000000000000000005E /* PBXTargetDependency */,
+			);
+			name = WordPocketTests;
+			productName = WordPocketTests;
+			productReference = 000000000000000000000054 /* WordPocketTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		000000000000000000000107 /* WordPocketUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 00000000000000000000010A /* Build configuration list for PBXNativeTarget "WordPocketUITests" */;
+			buildPhases = (
+				000000000000000000000104 /* Sources */,
+				000000000000000000000105 /* Frameworks */,
+				000000000000000000000106 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				000000000000000000000109 /* PBXTargetDependency */,
+			);
+			name = WordPocketUITests;
+			productName = WordPocketUITests;
+			productReference = 000000000000000000000103 /* WordPocketUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		00000000000000000000005D /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				LastUpgradeCheck = 0830;
+				ORGANIZATIONNAME = "Mobile Platform Course";
+				TargetAttributes = {
+					00000000000000000000005B = {
+						CreatedOnToolsVersion = 8.3.1;
+						ProvisioningStyle = Automatic;
+					};
+					00000000000000000000005C = {
+						CreatedOnToolsVersion = 8.3.1;
+						ProvisioningStyle = Automatic;
+						TestTargetID = 00000000000000000000005B;
+					};
+					000000000000000000000107 = {
+						CreatedOnToolsVersion = 8.3.1;
+						ProvisioningStyle = Automatic;
+						TestTargetID = 00000000000000000000005B;
+					};
+				};
+			};
+			buildConfigurationList = 000000000000000000000060 /* Build configuration list for PBXProject "WordPocket" */;
+			compatibilityVersion = "Xcode 8.0";
+			developmentRegion = zh_CN;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				zh_CN,
+				Base,
+				en,
+			);
+			mainGroup = 000000000000000000000050;
+			productRefGroup = 000000000000000000000051 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				00000000000000000000005B /* WordPocket */,
+				00000000000000000000005C /* WordPocketTests */,
+				000000000000000000000107 /* WordPocketUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		000000000000000000000057 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				00000000000000000000004F /* LaunchScreen.storyboard in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		00000000000000000000005A /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		000000000000000000000106 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		000000000000000000000055 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				000000000000000000000003 /* AppConfig.swift in Sources */,
+				000000000000000000000005 /* AppDelegate.swift in Sources */,
+				000000000000000000000007 /* Compat.swift in Sources */,
+				000000000000000000000009 /* Extensions.swift in Sources */,
+				00000000000000000000000B /* RootTabBarController.swift in Sources */,
+				00000000000000000000000D /* Theme.swift in Sources */,
+				000000000000000000000010 /* StudyRecord.swift in Sources */,
+				000000000000000000000012 /* User.swift in Sources */,
+				000000000000000000000014 /* Word.swift in Sources */,
+				000000000000000000000017 /* SettingsStore.swift in Sources */,
+				000000000000000000000019 /* Storage.swift in Sources */,
+				00000000000000000000001B /* StudyStore.swift in Sources */,
+				00000000000000000000001D /* UserStore.swift in Sources */,
+				00000000000000000000001F /* WordStore.swift in Sources */,
+				000000000000000000000022 /* AudioService.swift in Sources */,
+				000000000000000000000024 /* DictionaryService.swift in Sources */,
+				000000000000000000000027 /* BarChartView.swift in Sources */,
+				000000000000000000000029 /* IconFactory.swift in Sources */,
+				00000000000000000000002B /* StarRatingView.swift in Sources */,
+				00000000000000000000002D /* WordCardCell.swift in Sources */,
+				000000000000000000000030 /* AboutViewController.swift in Sources */,
+				000000000000000000000032 /* AddWordViewController.swift in Sources */,
+				000000000000000000000034 /* CheckInViewController.swift in Sources */,
+				000000000000000000000036 /* ForgotPasswordViewController.swift in Sources */,
+				000000000000000000000038 /* LoginViewController.swift in Sources */,
+				00000000000000000000003A /* MineViewController.swift in Sources */,
+				00000000000000000000003C /* RegisterViewController.swift in Sources */,
+				00000000000000000000003E /* SettingsViewController.swift in Sources */,
+				000000000000000000000040 /* StatsViewController.swift in Sources */,
+				000000000000000000000042 /* TodayStudyViewController.swift in Sources */,
+				000000000000000000000044 /* WordDetailViewController.swift in Sources */,
+				000000000000000000000046 /* WordListViewController.swift in Sources */,
+				000000000000000000000048 /* WrongBookViewController.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		000000000000000000000058 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				00000000000000000000004B /* WordPocketTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		000000000000000000000104 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				000000000000000000000101 /* WordPocketUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXContainerItemProxy section */
+		00000000000000000000005F /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 00000000000000000000005D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 00000000000000000000005B;
+			remoteInfo = WordPocket;
+		};
+		000000000000000000000108 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 00000000000000000000005D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 00000000000000000000005B;
+			remoteInfo = WordPocket;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXTargetDependency section */
+		00000000000000000000005E /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 00000000000000000000005B /* WordPocket */;
+			targetProxy = 00000000000000000000005F /* PBXContainerItemProxy */;
+		};
+		000000000000000000000109 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 00000000000000000000005B /* WordPocket */;
+			targetProxy = 000000000000000000000108 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin PBXVariantGroup section */
+		00000000000000000000004E /* LaunchScreen.storyboard */ = {
+			isa = PBXVariantGroup;
+			children = (
+				00000000000000000000004D /* Base */,
+			);
+			name = LaunchScreen.storyboard;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
+
+/* Begin XCBuildConfiguration section */
+		000000000000000000000063 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++0x";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu99;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 10.0;
+				MTL_ENABLE_DEBUG_INFO = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 3.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		000000000000000000000064 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++0x";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu99;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 10.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				SDKROOT = iphoneos;
+				SWIFT_OPTIMIZATION_LEVEL = "-Owholemodule";
+				SWIFT_VERSION = 3.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		000000000000000000000065 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				"CODE_SIGN_IDENTITY[sdk=iphonesimulator*]" = "";
+				CURRENT_PROJECT_VERSION = 1;
+				INFOPLIST_FILE = WordPocket/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.course.wordpocket;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 3.0;
+				VERSIONING_SYSTEM = "apple-generic";
+			};
+			name = Debug;
+		};
+		000000000000000000000066 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				"CODE_SIGN_IDENTITY[sdk=iphonesimulator*]" = "";
+				CURRENT_PROJECT_VERSION = 1;
+				INFOPLIST_FILE = WordPocket/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.course.wordpocket;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 3.0;
+				VERSIONING_SYSTEM = "apple-generic";
+			};
+			name = Release;
+		};
+		000000000000000000000067 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				INFOPLIST_FILE = WordPocketTests/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.course.wordpocket.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 3.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/WordPocket.app/WordPocket";
+			};
+			name = Debug;
+		};
+		000000000000000000000068 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				INFOPLIST_FILE = WordPocketTests/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.course.wordpocket.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 3.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/WordPocket.app/WordPocket";
+			};
+			name = Release;
+		};
+		00000000000000000000010B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				INFOPLIST_FILE = WordPocketUITests/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.course.wordpocket.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TEST_TARGET_NAME = WordPocket;
+			};
+			name = Debug;
+		};
+		00000000000000000000010C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				INFOPLIST_FILE = WordPocketUITests/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.course.wordpocket.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TEST_TARGET_NAME = WordPocket;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		000000000000000000000060 /* Build configuration list for PBXProject "WordPocket" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				000000000000000000000063 /* Debug */,
+				000000000000000000000064 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		000000000000000000000061 /* Build configuration list for PBXNativeTarget "WordPocket" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				000000000000000000000065 /* Debug */,
+				000000000000000000000066 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		000000000000000000000062 /* Build configuration list for PBXNativeTarget "WordPocketTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				000000000000000000000067 /* Debug */,
+				000000000000000000000068 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		00000000000000000000010A /* Build configuration list for PBXNativeTarget "WordPocketUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				00000000000000000000010B /* Debug */,
+				00000000000000000000010C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 00000000000000000000005D /* Project object */;
+}

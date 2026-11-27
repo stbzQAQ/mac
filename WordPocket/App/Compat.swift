@@ -122,13 +122,9 @@ enum UIKitCompat {
         #endif
     }
 
-    /// 进度条（init(progressViewStyle:) 在 Swift 4.2 改名为 init(style:)）
+    /// 进度条（init(progressViewStyle:) 在各版本 Swift 中都没有改名）
     static func makeProgressView() -> UIProgressView {
-        #if swift(>=4.2)
-        return UIProgressView(style: .default)
-        #else
         return UIProgressView(progressViewStyle: .default)
-        #endif
     }
 }
 

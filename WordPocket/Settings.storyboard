@@ -1,0 +1,343 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="11762" systemVersion="16A323" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" colorMatched="YES" initialViewController="SVC-tv-001">
+    <dependencies>
+        <deployment identifier="iOS"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="11757"/>
+        <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
+    </dependencies>
+    <scenes>
+        <!--我的设置（静态表视图）-->
+        <scene sceneID="SSC-sc-001">
+            <objects>
+                <tableViewController storyboardIdentifier="SettingsViewController" title="我的设置" id="SVC-tv-001" customClass="SettingsViewController" customModule="WordPocket" customModuleProvider="target" sceneMemberID="viewController">
+                    <tableView key="view" clipsSubviews="YES" contentMode="scaleToFill" alwaysBounceVertical="YES" dataMode="static" style="grouped" separatorStyle="default" rowHeight="52" sectionHeaderHeight="18" sectionFooterHeight="18" id="STV-tv-001">
+                        <rect key="frame" x="0.0" y="0.0" width="375" height="667"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <sections>
+                            <tableViewSection headerTitle="学习偏好" footerTitle="每日目标会同步到「今日学习」，循环次数作用于卡片与详情页的朗读按钮。" id="S09-07-210">
+                                <cells>
+                                    <tableViewCell clipsSubviews="YES" contentMode="scaleToFill" selectionStyle="none" indentationWidth="10" rowHeight="52" id="S01-07-002">
+                                        <rect key="frame" x="0.0" y="0.0" width="375" height="52"/>
+                                        <autoresizingMask key="autoresizingMask"/>
+                                        <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" tableViewCell="S01-07-002" id="S03-07-004">
+                                            <rect key="frame" x="0.0" y="0.0" width="375" height="52"/>
+                                            <autoresizingMask key="autoresizingMask"/>
+                                            <subviews>
+                                                <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="751" text="每日学习目标" textAlignment="natural" lineBreakMode="tailTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="S05-07-006">
+                                                    <fontDescription key="fontDescription" type="system" pointSize="15"/>
+                                                    <nil key="textColor"/>
+                                                    <nil key="highlightedColor"/>
+                                                </label>
+<slider opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" value="20" minValue="5" maxValue="100" translatesAutoresizingMaskIntoConstraints="NO" id="SLD-gl-001">
+                                                    <connections>
+                                                        <action selector="goalChanged:" destination="SVC-tv-001" eventType="valueChanged" id="S07-07-008"/>
+                                                    </connections>
+                                                </slider>
+<label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="750" text="20 个" textAlignment="right" lineBreakMode="tailTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="GVL-gl-001">
+                                                    <fontDescription key="fontDescription" type="boldSystem" pointSize="14"/>
+                                                    <nil key="textColor"/>
+                                                    <nil key="highlightedColor"/>
+                                                </label>
+                                            </subviews>
+                                            <constraints>
+                                                <constraint firstItem="S05-07-006" firstAttribute="leading" secondItem="S03-07-004" secondAttribute="leadingMargin" constant="8" id="S09-07-010"/>
+<constraint firstItem="S05-07-006" firstAttribute="centerY" secondItem="S03-07-004" secondAttribute="centerY" id="S11-07-012"/>
+<constraint firstItem="SLD-gl-001" firstAttribute="leading" secondItem="S05-07-006" secondAttribute="trailing" constant="10" id="S13-07-014"/>
+<constraint firstItem="SLD-gl-001" firstAttribute="centerY" secondItem="S03-07-004" secondAttribute="centerY" id="S15-07-016"/>
+<constraint firstItem="GVL-gl-001" firstAttribute="leading" secondItem="SLD-gl-001" secondAttribute="trailing" constant="10" id="S17-07-018"/>
+<constraint firstItem="GVL-gl-001" firstAttribute="trailing" secondItem="S03-07-004" secondAttribute="trailingMargin" id="S19-07-020"/>
+<constraint firstItem="GVL-gl-001" firstAttribute="centerY" secondItem="S03-07-004" secondAttribute="centerY" id="S21-07-022"/>
+<constraint firstItem="GVL-gl-001" firstAttribute="width" constant="48" id="S23-07-024"/>
+                                            </constraints>
+                                        </tableViewCellContentView>
+                                    </tableViewCell>
+<tableViewCell clipsSubviews="YES" contentMode="scaleToFill" selectionStyle="none" indentationWidth="10" rowHeight="52" id="S29-07-030">
+                                        <rect key="frame" x="0.0" y="0.0" width="375" height="52"/>
+                                        <autoresizingMask key="autoresizingMask"/>
+                                        <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" tableViewCell="S29-07-030" id="S31-07-032">
+                                            <rect key="frame" x="0.0" y="0.0" width="375" height="52"/>
+                                            <autoresizingMask key="autoresizingMask"/>
+                                            <subviews>
+                                                <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="进入卡片自动朗读" textAlignment="natural" lineBreakMode="tailTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="S33-07-034">
+                                                    <fontDescription key="fontDescription" type="system" pointSize="15"/>
+                                                    <nil key="textColor"/>
+                                                    <nil key="highlightedColor"/>
+                                                </label>
+<switch opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="750" verticalHuggingPriority="750" contentHorizontalAlignment="center" contentVerticalAlignment="center" on="YES" translatesAutoresizingMaskIntoConstraints="NO" id="SWT-ap-001">
+                                                    <connections>
+                                                        <action selector="autoPlayChanged:" destination="SVC-tv-001" eventType="valueChanged" id="S35-07-036"/>
+                                                    </connections>
+                                                </switch>
+                                            </subviews>
+                                            <constraints>
+                                                <constraint firstItem="S33-07-034" firstAttribute="leading" secondItem="S31-07-032" secondAttribute="leadingMargin" constant="8" id="S37-07-038"/>
+<constraint firstItem="S33-07-034" firstAttribute="centerY" secondItem="S31-07-032" secondAttribute="centerY" id="S39-07-040"/>
+<constraint firstItem="SWT-ap-001" firstAttribute="trailing" secondItem="S31-07-032" secondAttribute="trailingMargin" id="S41-07-042"/>
+<constraint firstItem="SWT-ap-001" firstAttribute="centerY" secondItem="S31-07-032" secondAttribute="centerY" id="S43-07-044"/>
+                                            </constraints>
+                                        </tableViewCellContentView>
+                                    </tableViewCell>
+<tableViewCell clipsSubviews="YES" contentMode="scaleToFill" selectionStyle="none" indentationWidth="10" rowHeight="92" id="S47-07-048">
+                                        <rect key="frame" x="0.0" y="0.0" width="375" height="92"/>
+                                        <autoresizingMask key="autoresizingMask"/>
+                                        <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" tableViewCell="S47-07-048" id="S49-07-050">
+                                            <rect key="frame" x="0.0" y="0.0" width="375" height="92"/>
+                                            <autoresizingMask key="autoresizingMask"/>
+                                            <subviews>
+                                                <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="默认词库分类" textAlignment="natural" lineBreakMode="tailTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="S51-07-052">
+                                                    <fontDescription key="fontDescription" type="system" pointSize="15"/>
+                                                    <nil key="textColor"/>
+                                                    <nil key="highlightedColor"/>
+                                                </label>
+<segmentedControl opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="left" contentVerticalAlignment="top" segmentControlStyle="plain" selectedSegmentIndex="0" translatesAutoresizingMaskIntoConstraints="NO" id="SEG-ct-001">
+                                                    <segments>
+                                                        <segment title="四级"/>
+                                                        <segment title="六级"/>
+                                                        <segment title="雅思"/>
+                                                        <segment title="口语"/>
+                                                    </segments>
+                                                    <connections>
+                                                        <action selector="categoryChanged:" destination="SVC-tv-001" eventType="valueChanged" id="S53-07-054"/>
+                                                    </connections>
+                                                </segmentedControl>
+                                            </subviews>
+                                            <constraints>
+                                                <constraint firstItem="S51-07-052" firstAttribute="leading" secondItem="S49-07-050" secondAttribute="leadingMargin" constant="8" id="S55-07-056"/>
+<constraint firstItem="S51-07-052" firstAttribute="top" secondItem="S49-07-050" secondAttribute="topMargin" constant="4" id="S57-07-058"/>
+<constraint firstItem="SEG-ct-001" firstAttribute="leading" secondItem="S49-07-050" secondAttribute="leadingMargin" constant="8" id="S59-07-060"/>
+<constraint firstItem="SEG-ct-001" firstAttribute="trailing" secondItem="S49-07-050" secondAttribute="trailingMargin" id="S61-07-062"/>
+<constraint firstItem="SEG-ct-001" firstAttribute="top" secondItem="S51-07-052" secondAttribute="bottom" constant="10" id="S63-07-064"/>
+                                            </constraints>
+                                        </tableViewCellContentView>
+                                    </tableViewCell>
+<tableViewCell clipsSubviews="YES" contentMode="scaleToFill" selectionStyle="none" indentationWidth="10" rowHeight="52" id="S67-07-068">
+                                        <rect key="frame" x="0.0" y="0.0" width="375" height="52"/>
+                                        <autoresizingMask key="autoresizingMask"/>
+                                        <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" tableViewCell="S67-07-068" id="S69-07-070">
+                                            <rect key="frame" x="0.0" y="0.0" width="375" height="52"/>
+                                            <autoresizingMask key="autoresizingMask"/>
+                                            <subviews>
+                                                <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="语音循环朗读次数" textAlignment="natural" lineBreakMode="tailTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="S71-07-072">
+                                                    <fontDescription key="fontDescription" type="system" pointSize="15"/>
+                                                    <nil key="textColor"/>
+                                                    <nil key="highlightedColor"/>
+                                                </label>
+<label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="750" text="1 次" textAlignment="right" lineBreakMode="tailTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="LVL-lp-001">
+                                                    <fontDescription key="fontDescription" type="boldSystem" pointSize="14"/>
+                                                    <nil key="textColor"/>
+                                                    <nil key="highlightedColor"/>
+                                                </label>
+<stepper opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="750" verticalHuggingPriority="750" contentHorizontalAlignment="center" contentVerticalAlignment="center" value="1" minimumValue="1" maximumValue="5" translatesAutoresizingMaskIntoConstraints="NO" id="STP-lp-001">
+                                                    <connections>
+                                                        <action selector="stepperChanged:" destination="SVC-tv-001" eventType="valueChanged" id="S73-07-074"/>
+                                                    </connections>
+                                                </stepper>
+                                            </subviews>
+                                            <constraints>
+                                                <constraint firstItem="S71-07-072" firstAttribute="leading" secondItem="S69-07-070" secondAttribute="leadingMargin" constant="8" id="S75-07-076"/>
+<constraint firstItem="S71-07-072" firstAttribute="centerY" secondItem="S69-07-070" secondAttribute="centerY" id="S77-07-078"/>
+<constraint firstItem="STP-lp-001" firstAttribute="trailing" secondItem="S69-07-070" secondAttribute="trailingMargin" id="S79-07-080"/>
+<constraint firstItem="STP-lp-001" firstAttribute="centerY" secondItem="S69-07-070" secondAttribute="centerY" id="S81-07-082"/>
+<constraint firstItem="LVL-lp-001" firstAttribute="trailing" secondItem="STP-lp-001" secondAttribute="leading" constant="-10" id="S83-07-084"/>
+<constraint firstItem="LVL-lp-001" firstAttribute="centerY" secondItem="S69-07-070" secondAttribute="centerY" id="S85-07-086"/>
+<constraint firstItem="LVL-lp-001" firstAttribute="width" constant="40" id="S87-07-088"/>
+                                            </constraints>
+                                        </tableViewCellContentView>
+                                    </tableViewCell>
+                                </cells>
+                            </tableViewSection>
+<tableViewSection headerTitle="数据管理" footerTitle="词库以 JSON 保存在本机 Documents/WordPocket 目录，断网也能正常学习。" id="S11-07-212">
+                                <cells>
+                                    <tableViewCell clipsSubviews="YES" contentMode="scaleToFill" selectionStyle="default" accessoryType="disclosureIndicator" indentationWidth="10" rowHeight="52" id="S93-07-094">
+                                        <rect key="frame" x="0.0" y="0.0" width="375" height="52"/>
+                                        <autoresizingMask key="autoresizingMask"/>
+                                        <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" tableViewCell="S93-07-094" id="S95-07-096">
+                                            <rect key="frame" x="0.0" y="0.0" width="375" height="52"/>
+                                            <autoresizingMask key="autoresizingMask"/>
+                                            <subviews>
+                                                <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="导出词库 JSON 备份" textAlignment="natural" lineBreakMode="tailTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="S97-07-098">
+                                                    <fontDescription key="fontDescription" type="system" pointSize="15"/>
+                                                    <nil key="textColor"/>
+                                                    <nil key="highlightedColor"/>
+                                                </label>
+<label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="750" text="0 条" textAlignment="right" lineBreakMode="tailTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="S99-07-100">
+                                                    <fontDescription key="fontDescription" type="system" pointSize="13"/>
+                                                    <nil key="textColor"/>
+                                                    <nil key="highlightedColor"/>
+                                                </label>
+                                            </subviews>
+                                            <constraints>
+                                                <constraint firstItem="S97-07-098" firstAttribute="leading" secondItem="S95-07-096" secondAttribute="leadingMargin" constant="8" id="S01-07-102"/>
+<constraint firstItem="S97-07-098" firstAttribute="centerY" secondItem="S95-07-096" secondAttribute="centerY" id="S03-07-104"/>
+<constraint firstItem="S99-07-100" firstAttribute="trailing" secondItem="S95-07-096" secondAttribute="trailingMargin" id="S05-07-106"/>
+<constraint firstItem="S99-07-100" firstAttribute="centerY" secondItem="S95-07-096" secondAttribute="centerY" id="S07-07-108"/>
+<constraint firstItem="S99-07-100" firstAttribute="leading" secondItem="S97-07-098" secondAttribute="trailing" relation="greaterThanOrEqual" constant="8" id="S09-07-110"/>
+                                            </constraints>
+                                        </tableViewCellContentView>
+                                    </tableViewCell>
+<tableViewCell clipsSubviews="YES" contentMode="scaleToFill" selectionStyle="default" accessoryType="disclosureIndicator" indentationWidth="10" rowHeight="52" id="S13-07-114">
+                                        <rect key="frame" x="0.0" y="0.0" width="375" height="52"/>
+                                        <autoresizingMask key="autoresizingMask"/>
+                                        <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" tableViewCell="S13-07-114" id="S15-07-116">
+                                            <rect key="frame" x="0.0" y="0.0" width="375" height="52"/>
+                                            <autoresizingMask key="autoresizingMask"/>
+                                            <subviews>
+                                                <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="从 JSON 文件导入词库" textAlignment="natural" lineBreakMode="tailTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="S17-07-118">
+                                                    <fontDescription key="fontDescription" type="system" pointSize="15"/>
+                                                    <nil key="textColor"/>
+                                                    <nil key="highlightedColor"/>
+                                                </label>
+<label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="750" text="自定义格式" textAlignment="right" lineBreakMode="tailTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="S19-07-120">
+                                                    <fontDescription key="fontDescription" type="system" pointSize="13"/>
+                                                    <nil key="textColor"/>
+                                                    <nil key="highlightedColor"/>
+                                                </label>
+                                            </subviews>
+                                            <constraints>
+                                                <constraint firstItem="S17-07-118" firstAttribute="leading" secondItem="S15-07-116" secondAttribute="leadingMargin" constant="8" id="S21-07-122"/>
+<constraint firstItem="S17-07-118" firstAttribute="centerY" secondItem="S15-07-116" secondAttribute="centerY" id="S23-07-124"/>
+<constraint firstItem="S19-07-120" firstAttribute="trailing" secondItem="S15-07-116" secondAttribute="trailingMargin" id="S25-07-126"/>
+<constraint firstItem="S19-07-120" firstAttribute="centerY" secondItem="S15-07-116" secondAttribute="centerY" id="S27-07-128"/>
+<constraint firstItem="S19-07-120" firstAttribute="leading" secondItem="S17-07-118" secondAttribute="trailing" relation="greaterThanOrEqual" constant="8" id="S29-07-130"/>
+                                            </constraints>
+                                        </tableViewCellContentView>
+                                    </tableViewCell>
+<tableViewCell clipsSubviews="YES" contentMode="scaleToFill" selectionStyle="default" indentationWidth="10" rowHeight="52" id="S31-07-132">
+                                        <rect key="frame" x="0.0" y="0.0" width="375" height="52"/>
+                                        <autoresizingMask key="autoresizingMask"/>
+                                        <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" tableViewCell="S31-07-132" id="S33-07-134">
+                                            <rect key="frame" x="0.0" y="0.0" width="375" height="52"/>
+                                            <autoresizingMask key="autoresizingMask"/>
+                                            <subviews>
+                                                <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="清空全部词库数据" textAlignment="natural" lineBreakMode="tailTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="S35-07-136">
+                                                    <fontDescription key="fontDescription" type="system" pointSize="15"/>
+                                                    <nil key="textColor"/>
+                                                    <nil key="highlightedColor"/>
+                                                </label>
+<label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="750" text="" textAlignment="right" lineBreakMode="tailTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="S37-07-138">
+                                                    <fontDescription key="fontDescription" type="system" pointSize="13"/>
+                                                    <nil key="textColor"/>
+                                                    <nil key="highlightedColor"/>
+                                                </label>
+                                            </subviews>
+                                            <constraints>
+                                                <constraint firstItem="S35-07-136" firstAttribute="leading" secondItem="S33-07-134" secondAttribute="leadingMargin" constant="8" id="S39-07-140"/>
+<constraint firstItem="S35-07-136" firstAttribute="centerY" secondItem="S33-07-134" secondAttribute="centerY" id="S41-07-142"/>
+<constraint firstItem="S37-07-138" firstAttribute="trailing" secondItem="S33-07-134" secondAttribute="trailingMargin" id="S43-07-144"/>
+<constraint firstItem="S37-07-138" firstAttribute="centerY" secondItem="S33-07-134" secondAttribute="centerY" id="S45-07-146"/>
+<constraint firstItem="S37-07-138" firstAttribute="leading" secondItem="S35-07-136" secondAttribute="trailing" relation="greaterThanOrEqual" constant="8" id="S47-07-148"/>
+                                            </constraints>
+                                        </tableViewCellContentView>
+                                    </tableViewCell>
+                                </cells>
+                            </tableViewSection>
+<tableViewSection headerTitle="系统信息" id="S13-07-214">
+                                <cells>
+                                    <tableViewCell clipsSubviews="YES" contentMode="scaleToFill" selectionStyle="none" indentationWidth="10" rowHeight="52" id="S51-07-152">
+                                        <rect key="frame" x="0.0" y="0.0" width="375" height="52"/>
+                                        <autoresizingMask key="autoresizingMask"/>
+                                        <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" tableViewCell="S51-07-152" id="S53-07-154">
+                                            <rect key="frame" x="0.0" y="0.0" width="375" height="52"/>
+                                            <autoresizingMask key="autoresizingMask"/>
+                                            <subviews>
+                                                <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="版本号" textAlignment="natural" lineBreakMode="tailTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="S55-07-156">
+                                                    <fontDescription key="fontDescription" type="system" pointSize="15"/>
+                                                    <nil key="textColor"/>
+                                                    <nil key="highlightedColor"/>
+                                                </label>
+<label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="750" text="V1.0" textAlignment="right" lineBreakMode="tailTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="S57-07-158">
+                                                    <fontDescription key="fontDescription" type="system" pointSize="13"/>
+                                                    <nil key="textColor"/>
+                                                    <nil key="highlightedColor"/>
+                                                </label>
+                                            </subviews>
+                                            <constraints>
+                                                <constraint firstItem="S55-07-156" firstAttribute="leading" secondItem="S53-07-154" secondAttribute="leadingMargin" constant="8" id="S59-07-160"/>
+<constraint firstItem="S55-07-156" firstAttribute="centerY" secondItem="S53-07-154" secondAttribute="centerY" id="S61-07-162"/>
+<constraint firstItem="S57-07-158" firstAttribute="trailing" secondItem="S53-07-154" secondAttribute="trailingMargin" id="S63-07-164"/>
+<constraint firstItem="S57-07-158" firstAttribute="centerY" secondItem="S53-07-154" secondAttribute="centerY" id="S65-07-166"/>
+<constraint firstItem="S57-07-158" firstAttribute="leading" secondItem="S55-07-156" secondAttribute="trailing" relation="greaterThanOrEqual" constant="8" id="S67-07-168"/>
+                                            </constraints>
+                                        </tableViewCellContentView>
+                                    </tableViewCell>
+<tableViewCell clipsSubviews="YES" contentMode="scaleToFill" selectionStyle="none" indentationWidth="10" rowHeight="52" id="S71-07-172">
+                                        <rect key="frame" x="0.0" y="0.0" width="375" height="52"/>
+                                        <autoresizingMask key="autoresizingMask"/>
+                                        <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" tableViewCell="S71-07-172" id="S73-07-174">
+                                            <rect key="frame" x="0.0" y="0.0" width="375" height="52"/>
+                                            <autoresizingMask key="autoresizingMask"/>
+                                            <subviews>
+                                                <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="本地存储占用" textAlignment="natural" lineBreakMode="tailTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="S75-07-176">
+                                                    <fontDescription key="fontDescription" type="system" pointSize="15"/>
+                                                    <nil key="textColor"/>
+                                                    <nil key="highlightedColor"/>
+                                                </label>
+<label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="750" text="0 KB" textAlignment="right" lineBreakMode="tailTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="S77-07-178">
+                                                    <fontDescription key="fontDescription" type="system" pointSize="13"/>
+                                                    <nil key="textColor"/>
+                                                    <nil key="highlightedColor"/>
+                                                </label>
+                                            </subviews>
+                                            <constraints>
+                                                <constraint firstItem="S75-07-176" firstAttribute="leading" secondItem="S73-07-174" secondAttribute="leadingMargin" constant="8" id="S79-07-180"/>
+<constraint firstItem="S75-07-176" firstAttribute="centerY" secondItem="S73-07-174" secondAttribute="centerY" id="S81-07-182"/>
+<constraint firstItem="S77-07-178" firstAttribute="trailing" secondItem="S73-07-174" secondAttribute="trailingMargin" id="S83-07-184"/>
+<constraint firstItem="S77-07-178" firstAttribute="centerY" secondItem="S73-07-174" secondAttribute="centerY" id="S85-07-186"/>
+<constraint firstItem="S77-07-178" firstAttribute="leading" secondItem="S75-07-176" secondAttribute="trailing" relation="greaterThanOrEqual" constant="8" id="S87-07-188"/>
+                                            </constraints>
+                                        </tableViewCellContentView>
+                                    </tableViewCell>
+<tableViewCell clipsSubviews="YES" contentMode="scaleToFill" selectionStyle="default" accessoryType="disclosureIndicator" indentationWidth="10" rowHeight="52" id="S91-07-192">
+                                        <rect key="frame" x="0.0" y="0.0" width="375" height="52"/>
+                                        <autoresizingMask key="autoresizingMask"/>
+                                        <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" tableViewCell="S91-07-192" id="S93-07-194">
+                                            <rect key="frame" x="0.0" y="0.0" width="375" height="52"/>
+                                            <autoresizingMask key="autoresizingMask"/>
+                                            <subviews>
+                                                <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="关于随身记单词" textAlignment="natural" lineBreakMode="tailTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="S95-07-196">
+                                                    <fontDescription key="fontDescription" type="system" pointSize="15"/>
+                                                    <nil key="textColor"/>
+                                                    <nil key="highlightedColor"/>
+                                                </label>
+<label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="750" text="" textAlignment="right" lineBreakMode="tailTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="S97-07-198">
+                                                    <fontDescription key="fontDescription" type="system" pointSize="13"/>
+                                                    <nil key="textColor"/>
+                                                    <nil key="highlightedColor"/>
+                                                </label>
+                                            </subviews>
+                                            <constraints>
+                                                <constraint firstItem="S95-07-196" firstAttribute="leading" secondItem="S93-07-194" secondAttribute="leadingMargin" constant="8" id="S99-07-200"/>
+<constraint firstItem="S95-07-196" firstAttribute="centerY" secondItem="S93-07-194" secondAttribute="centerY" id="S01-07-202"/>
+<constraint firstItem="S97-07-198" firstAttribute="trailing" secondItem="S93-07-194" secondAttribute="trailingMargin" id="S03-07-204"/>
+<constraint firstItem="S97-07-198" firstAttribute="centerY" secondItem="S93-07-194" secondAttribute="centerY" id="S05-07-206"/>
+<constraint firstItem="S97-07-198" firstAttribute="leading" secondItem="S95-07-196" secondAttribute="trailing" relation="greaterThanOrEqual" constant="8" id="S07-07-208"/>
+                                            </constraints>
+                                        </tableViewCellContentView>
+                                    </tableViewCell>
+                                </cells>
+                            </tableViewSection>
+                        </sections>
+                        <connections>
+                            <outlet property="dataSource" destination="SVC-tv-001" id="S15-07-216"/>
+                            <outlet property="delegate" destination="SVC-tv-001" id="S17-07-218"/>
+                        </connections>
+                    </tableView>
+                    <connections>
+                        <outlet property="goalSlider" destination="SLD-gl-001" id="S25-07-026"/>
+<outlet property="goalValueLabel" destination="GVL-gl-001" id="S27-07-028"/>
+<outlet property="autoPlaySwitch" destination="SWT-ap-001" id="S45-07-046"/>
+<outlet property="categoryControl" destination="SEG-ct-001" id="S65-07-066"/>
+<outlet property="loopStepper" destination="STP-lp-001" id="S89-07-090"/>
+<outlet property="loopValueLabel" destination="LVL-lp-001" id="S91-07-092"/>
+<outlet property="exportCountLabel" destination="S99-07-100" id="S11-07-112"/>
+<outlet property="clearTitleLabel" destination="S35-07-136" id="S49-07-150"/>
+<outlet property="versionLabel" destination="S57-07-158" id="S69-07-170"/>
+<outlet property="storageLabel" destination="S77-07-178" id="S89-07-190"/>
+                    </connections>
+                </tableViewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="SFR-fr-001" userLabel="First Responder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="0.0" y="0.0"/>
+        </scene>
+    </scenes>
+</document>

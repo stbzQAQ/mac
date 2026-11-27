@@ -260,7 +260,7 @@ final class MineViewController: UIViewController {
     // MARK: - 事件
 
     @objc private func settingsTapped() {
-        navigationController?.pushViewController(SettingsViewController(), animated: true)
+        navigationController?.pushViewController(SettingsViewController.instantiate(), animated: true)
     }
 
     @objc private func statsTapped() {

@@ -43,6 +43,7 @@
 		00000000000000000000004B /* WordPocketTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000004A /* WordPocketTests.swift */; };
 		00000000000000000000004F /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000004E /* LaunchScreen.storyboard */; };
 		000000000000000000000101 /* WordPocketUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000100 /* WordPocketUITests.swift */; };
+		000000000000000000000121 /* Settings.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000120 /* Settings.storyboard */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -86,6 +87,7 @@
 		000000000000000000000054 /* WordPocketTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = WordPocketTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		000000000000000000000100 /* WordPocketUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordPocketUITests.swift; sourceTree = "<group>"; };
 		000000000000000000000103 /* WordPocketUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = WordPocketUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		000000000000000000000120 /* Settings.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = Settings.storyboard; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -132,6 +134,7 @@
 				000000000000000000000020 /* Services */,
 				000000000000000000000025 /* Views */,
 				00000000000000000000002E /* Controllers */,
+				000000000000000000000120 /* Settings.storyboard */,
 				00000000000000000000004E /* LaunchScreen.storyboard */,
 				00000000000000000000004C /* Info.plist */,
 			);
@@ -347,6 +350,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				00000000000000000000004F /* LaunchScreen.storyboard in Resources */,
+				000000000000000000000121 /* Settings.storyboard in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

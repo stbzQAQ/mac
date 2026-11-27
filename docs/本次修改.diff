@@ -1,6 +1,100 @@
-diff -ru orig/WordPocket/WordPocket/App/Compat.swift /workspace/projects/c655f880-b841-445a-a237-d9477ccb513f/app/WordPocket/WordPocket/App/Compat.swift
---- orig/WordPocket/WordPocket/App/Compat.swift	2026-11-27 16:20:40.000000000 +0000
-+++ /workspace/projects/c655f880-b841-445a-a237-d9477ccb513f/app/WordPocket/WordPocket/App/Compat.swift	2026-11-27 08:52:34.129217229 +0000
+diff -ruN '--exclude=docs' '--exclude=.DS_Store' a/.github/workflows/ios-test.yml b/.github/workflows/ios-test.yml
+--- a/.github/workflows/ios-test.yml	1970-01-01 00:00:00.000000000 +0000
++++ b/.github/workflows/ios-test.yml	2026-11-27 09:45:48.772000000 +0000
+@@ -0,0 +1,60 @@
++# 在 GitHub 免费的 macOS 机器上编译 WordPocket 并在 iPhone 模拟器上跑单元测试。
++# 用法：把整个 WordPocket 文件夹作为仓库根目录推到 GitHub，打开 Actions 页面即可看到结果。
++# 说明：GitHub 的 Xcode 已不支持 Swift 3 语言模式，这里在命令行临时用 SWIFT_VERSION=5.0 编译，
++#       工程文件里的 3.0 设置不会被改动（Compat.swift 已做 3/4/5 兼容）。
++name: iOS Build & Test
++
++on:
++  push:
++  pull_request:
++  workflow_dispatch:
++
++jobs:
++  test:
++    runs-on: macos-latest
++    timeout-minutes: 30
++    steps:
++      - uses: actions/checkout@v4
++
++      - name: Xcode 版本
++        run: xcodebuild -version
++
++      - name: 选择一台可用的 iPhone 模拟器
++        id: sim
++        run: |
++          UDID=$(xcrun simctl list devices available -j | python3 -c "
++          import json,sys
++          d=json.load(sys.stdin)['devices']
++          c=[x for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')]
++          print(c[-1]['udid'])")
++          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
++          xcrun simctl list devices available | grep "$UDID"
++
++      - name: 编译 + 单元测试
++        run: |
++          set -o pipefail
++          xcodebuild test \
++            -project WordPocket.xcodeproj \
++            -scheme WordPocket \
++            -destination "id=${{ steps.sim.outputs.udid }}" \
++            -resultBundlePath TestResults.xcresult \
++            SWIFT_VERSION=5.0 \
++            IPHONEOS_DEPLOYMENT_TARGET=12.0 \
++            CODE_SIGNING_ALLOWED=NO \
++            | tee xcodebuild.log
++
++      - name: 导出界面测试截图
++        if: always()
++        run: |
++          mkdir -p screenshots
++          xcrun xcresulttool export attachments --path TestResults.xcresult --output-path screenshots || true
++          ls screenshots | head -100 || true
++
++      - name: 上传日志和测试结果
++        if: always()
++        uses: actions/upload-artifact@v4
++        with:
++          name: test-results
++          path: |
++            xcodebuild.log
++            screenshots
+diff -ruN '--exclude=docs' '--exclude=.DS_Store' a/WordPocket/App/AppDelegate.swift b/WordPocket/App/AppDelegate.swift
+--- a/WordPocket/App/AppDelegate.swift	2026-11-27 09:45:48.748000000 +0000
++++ b/WordPocket/App/AppDelegate.swift	2026-11-27 09:45:48.756000000 +0000
+@@ -15,12 +15,26 @@
+     func application(_ application: UIApplication,
+                      didFinishLaunchingWithOptions launchOptions: LaunchOptionsDictionary?) -> Bool {
+ 
++        // 0. 界面自动化测试专用：带 -uitest-reset 启动时清空本地数据，保证每个用例从干净状态开始
++        if ProcessInfo.processInfo.arguments.contains("-uitest-reset") {
++            try? FileManager.default.removeItem(at: Storage.rootDirectory)
++            if let bundleID = Bundle.main.bundleIdentifier {
++                UserDefaults.standard.removePersistentDomain(forName: bundleID)
++            }
++            UIView.setAnimationsEnabled(false)
++        }
++
+         // 1. 首次启动时准备种子数据与管理员账号
+         WordStore.shared.bootstrapIfNeeded()
+         UserStore.shared.bootstrapIfNeeded()
+         SettingsStore.shared.bootstrapIfNeeded()
+         StudyStore.shared.bootstrapIfNeeded()
+ 
++        // 界面测试专用：带 -uitest-stress 启动时额外生成 300 条单词，验证 200 条以上的滚动性能
++        if ProcessInfo.processInfo.arguments.contains("-uitest-stress") {
++            WordStore.shared.generateStressTestWords(count: 300)
++        }
++
+         // 2. 构建窗口
+         let window = UIWindow(frame: UIScreen.main.bounds)
+         window.backgroundColor = Theme.background
+diff -ruN '--exclude=docs' '--exclude=.DS_Store' a/WordPocket/App/Compat.swift b/WordPocket/App/Compat.swift
+--- a/WordPocket/App/Compat.swift	2026-11-27 09:45:48.748000000 +0000
++++ b/WordPocket/App/Compat.swift	2026-11-27 09:45:48.760000000 +0000
 @@ -15,7 +15,9 @@
  
  // MARK: - 富文本属性键
@@ -37,7 +131,22 @@ diff -ru orig/WordPocket/WordPocket/App/Compat.swift /workspace/projects/c655f88
      }
  
      static func draw(_ text: String, at point: CGPoint, attributes: AttributeDictionary) {
-@@ -130,10 +140,21 @@
+@@ -112,13 +122,9 @@
+         #endif
+     }
+ 
+-    /// 进度条（init(progressViewStyle:) 在 Swift 4.2 改名为 init(style:)）
++    /// 进度条（init(progressViewStyle:) 在各版本 Swift 中都没有改名）
+     static func makeProgressView() -> UIProgressView {
+-        #if swift(>=4.2)
+-        return UIProgressView(style: .default)
+-        #else
+         return UIProgressView(progressViewStyle: .default)
+-        #endif
+     }
+ }
+ 
+@@ -130,10 +136,33 @@
      static func configurePlaybackSession() throws {
          let session = AVAudioSession.sharedInstance()
          #if swift(>=4.2)
@@ -60,9 +169,507 @@ diff -ru orig/WordPocket/WordPocket/App/Compat.swift /workspace/projects/c655f88
 +typealias CellStyleCompat = UITableViewCellStyle
 +typealias AnimationOptionsCompat = UIViewAnimationOptions
 +#endif
-diff -ru orig/WordPocket/WordPocket/Controllers/TodayStudyViewController.swift /workspace/projects/c655f880-b841-445a-a237-d9477ccb513f/app/WordPocket/WordPocket/Controllers/TodayStudyViewController.swift
---- orig/WordPocket/WordPocket/Controllers/TodayStudyViewController.swift	2026-11-27 16:14:30.000000000 +0000
-+++ /workspace/projects/c655f880-b841-445a-a237-d9477ccb513f/app/WordPocket/WordPocket/Controllers/TodayStudyViewController.swift	2026-11-27 08:52:34.133417671 +0000
++
++// MARK: - 布局优先级（Swift 4 起改为 UILayoutPriority 结构体）
++
++enum LayoutPriorityCompat {
++    #if swift(>=4.0)
++    static let required = UILayoutPriority.required
++    static let defaultLow = UILayoutPriority.defaultLow
++    #else
++    static let required = UILayoutPriorityRequired
++    static let defaultLow = UILayoutPriorityDefaultLow
++    #endif
++}
+diff -ruN '--exclude=docs' '--exclude=.DS_Store' a/WordPocket/Controllers/AddWordViewController.swift b/WordPocket/Controllers/AddWordViewController.swift
+--- a/WordPocket/Controllers/AddWordViewController.swift	2026-11-27 09:45:48.748000000 +0000
++++ b/WordPocket/Controllers/AddWordViewController.swift	2026-11-27 09:45:48.760000000 +0000
+@@ -56,6 +56,7 @@
+     private func setupUI() {
+         scrollView.translatesAutoresizingMaskIntoConstraints = false
+         scrollView.alwaysBounceVertical = true
++        scrollView.keyboardDismissMode = .onDrag   // 下拉收起键盘，避免键盘挡住「保存到词库」
+         view.addSubview(scrollView)
+ 
+         contentStack.axis = .vertical
+diff -ruN '--exclude=docs' '--exclude=.DS_Store' a/WordPocket/Controllers/MineViewController.swift b/WordPocket/Controllers/MineViewController.swift
+--- a/WordPocket/Controllers/MineViewController.swift	2026-11-27 09:45:48.748000000 +0000
++++ b/WordPocket/Controllers/MineViewController.swift	2026-11-27 09:45:48.764000000 +0000
+@@ -188,7 +188,7 @@
+         menuCard.subviews.forEach { $0.removeFromSuperview() }
+ 
+         let entries: [(String, String, Selector)] = [
+-            ("⚙️", "我的设置（静态表视图）", #selector(settingsTapped)),
++            ("⚙️", "我的设置", #selector(settingsTapped)),
+             ("📈", "学习统计与 7 天趋势", #selector(statsTapped)),
+             ("📕", "错题本", #selector(wrongBookTapped))
+         ]
+@@ -225,7 +225,7 @@
+         let iconLabel = UILabel()
+         iconLabel.text = icon
+         iconLabel.font = UIFont.systemFont(ofSize: 18)
+-        iconLabel.setContentHuggingPriority(UILayoutPriorityRequired, for: .horizontal)
++        iconLabel.setContentHuggingPriority(LayoutPriorityCompat.required, for: .horizontal)
+ 
+         let titleLabel = UILabel()
+         titleLabel.text = title
+@@ -245,6 +245,7 @@
+         row.layoutMargins = UIEdgeInsets(top: 14, left: 0, bottom: 14, right: 0)
+ 
+         let button = UIButton(type: .custom)
++        button.accessibilityLabel = title     // 整行是一个按钮，VoiceOver 和界面测试按标题找到它
+         button.translatesAutoresizingMaskIntoConstraints = false
+         button.addTarget(self, action: action, for: .touchUpInside)
+         row.addSubview(button)
+@@ -260,7 +261,7 @@
+     // MARK: - 事件
+ 
+     @objc private func settingsTapped() {
+-        navigationController?.pushViewController(SettingsViewController(), animated: true)
++        navigationController?.pushViewController(SettingsViewController.instantiate(), animated: true)
+     }
+ 
+     @objc private func statsTapped() {
+diff -ruN '--exclude=docs' '--exclude=.DS_Store' a/WordPocket/Controllers/SettingsViewController.swift b/WordPocket/Controllers/SettingsViewController.swift
+--- a/WordPocket/Controllers/SettingsViewController.swift	2026-11-27 09:45:48.748000000 +0000
++++ b/WordPocket/Controllers/SettingsViewController.swift	2026-11-27 09:45:48.764000000 +0000
+@@ -2,293 +2,89 @@
+ //  SettingsViewController.swift
+ //  随身记单词
+ //
+-//  「我的 - 设置」：静态表视图（style: .grouped），固定 3 个分组，行内容写死、不数据驱动。
++//  「我的 - 设置」：纯静态表视图。
++//  界面在 Settings.storyboard 中搭建：UITableViewController，Content = Static Cells，
++//  固定 3 个分组、行全部写死，不实现 numberOfRows / cellForRow 等数据源方法。
+ //
+ //    分组一「学习偏好」：每日目标 UISlider（实时回显）、自动朗读开关、默认词库分类、循环朗读次数
+ //    分组二「数据管理」：导出 JSON 备份、从 JSON 文件导入、清空词库
+ //    分组三「系统信息」：版本号、本地存储占用、关于
+ //
+-//  单元格全部用 Auto Layout 自绘，不复用、不依赖 accessoryView 的 frame 布局。
++//  代码只负责：把设置值回填到控件、响应控件事件、处理行点击。
+ //
+ 
+ import UIKit
+ 
+-final class SettingsViewController: UIViewController, UITableViewDelegate, UITableViewDataSource {
++final class SettingsViewController: UITableViewController {
+ 
+-    private let tableView = UITableView(frame: .zero, style: .grouped)
++    /// 从 Settings.storyboard 创建（静态单元格只能来自 Storyboard）
++    static func instantiate() -> SettingsViewController {
++        let storyboard = UIStoryboard(name: "Settings", bundle: nil)
++        return storyboard.instantiateViewController(withIdentifier: "SettingsViewController") as! SettingsViewController
++    }
++
++    // MARK: - 分组一：学习偏好
++    @IBOutlet weak var goalSlider: UISlider!
++    @IBOutlet weak var goalValueLabel: UILabel!
++    @IBOutlet weak var autoPlaySwitch: UISwitch!
++    @IBOutlet weak var categoryControl: UISegmentedControl!
++    @IBOutlet weak var loopStepper: UIStepper!
++    @IBOutlet weak var loopValueLabel: UILabel!
++
++    // MARK: - 分组二：数据管理
++    @IBOutlet weak var exportCountLabel: UILabel!
++    @IBOutlet weak var clearTitleLabel: UILabel!
++
++    // MARK: - 分组三：系统信息
++    @IBOutlet weak var versionLabel: UILabel!
++    @IBOutlet weak var storageLabel: UILabel!
+ 
+     // MARK: - 生命周期
+ 
+     override func viewDidLoad() {
+         super.viewDidLoad()
+-        view.backgroundColor = Theme.background
+         title = "我的设置"
+-        setupTableView()
+-    }
+-
+-    override func viewWillAppear(_ animated: Bool) {
+-        super.viewWillAppear(animated)
+-        tableView.reloadData()
+-    }
+-
+-    private func setupTableView() {
+-        tableView.delegate = self
+-        tableView.dataSource = self
+         tableView.backgroundColor = Theme.background
+         tableView.separatorColor = Theme.separator
+-        tableView.rowHeight = TableViewMetric.automaticDimension
+-        tableView.estimatedRowHeight = 52
+-        tableView.translatesAutoresizingMaskIntoConstraints = false
+-        view.addSubview(tableView)
+-
+-        NSLayoutConstraint.activate([
+-            tableView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+-            tableView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+-            tableView.topAnchor.constraint(equalTo: view.topAnchor),
+-            tableView.bottomAnchor.constraint(equalTo: view.bottomAnchor)
+-        ])
+-    }
+-
+-    // MARK: - UITableViewDataSource
+-
+-    func numberOfSections(in tableView: UITableView) -> Int {
+-        return 3
+-    }
+-
+-    func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
+-        switch section {
+-        case 0:  return 4      // 学习偏好
+-        case 1:  return 3      // 数据管理
+-        default: return 3      // 系统信息
+-        }
+-    }
+-
+-    func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
+-        switch section {
+-        case 0:  return "学习偏好"
+-        case 1:  return "数据管理"
+-        default: return "系统信息"
+-        }
+-    }
+-
+-    func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {
+-        switch section {
+-        case 0:
+-            return "每日目标会同步到「今日学习」，循环次数作用于卡片与详情页的朗读按钮。"
+-        case 1:
+-            return "词库以 JSON 保存在本机 Documents/WordPocket 目录，断网也能正常学习。"
+-        default:
+-            return nil
+-        }
+-    }
+-
+-    func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
+-        switch indexPath.section {
+-        case 0:
+-            return preferenceCell(row: indexPath.row)
+-        case 1:
+-            return dataCell(row: indexPath.row)
+-        default:
+-            return infoCell(row: indexPath.row)
+-        }
+-    }
+-
+-    // MARK: - 分组一：学习偏好
+-
+-    private func preferenceCell(row: Int) -> UITableViewCell {
+-        switch row {
+-        case 0:
+-            // 每日目标：UISlider + 实时数值
+-            let slider = UISlider()
+-            slider.minimumValue = Float(AppConfig.minDailyGoal)
+-            slider.maximumValue = Float(AppConfig.maxDailyGoal)
+-            slider.value = Float(SettingsStore.shared.dailyGoal)
+-            slider.minimumTrackTintColor = Theme.primary
+-            slider.maximumTrackTintColor = Theme.separator
+-            slider.addTarget(self, action: #selector(goalChanged(_:)), for: .valueChanged)
+-
+-            let valueLabel = UILabel()
+-            valueLabel.text = "\(SettingsStore.shared.dailyGoal) 个"
+-            valueLabel.font = UIFont.boldSystemFont(ofSize: 14)
+-            valueLabel.textColor = Theme.primary
+-            valueLabel.textAlignment = .right
+-            valueLabel.tag = 9001
+-            valueLabel.setContentHuggingPriority(UILayoutPriorityRequired, for: .horizontal)
+-
+-            let rowView = makeControlRow(title: "每日学习目标", control: slider, trailing: valueLabel)
+-            return makeCell(containing: rowView, height: nil)
+-
+-        case 1:
+-            // 自动朗读开关
+-            let toggle = UISwitch()
+-            toggle.isOn = SettingsStore.shared.autoPlay
+-            toggle.onTintColor = Theme.primary
+-            toggle.addTarget(self, action: #selector(autoPlayChanged(_:)), for: .valueChanged)
+-
+-            let rowView = makeControlRow(title: "进入卡片自动朗读", control: nil, trailing: toggle)
+-            return makeCell(containing: rowView, height: nil)
+-
+-        case 2:
+-            // 默认词库分类
+-            let control = UISegmentedControl(items: ["四级", "六级", "雅思", "口语"])
+-            control.tintColor = Theme.primary
+-            let index = WordCategory.all.index { $0.rawValue == SettingsStore.shared.preferredCategory } ?? 0
+-            control.selectedSegmentIndex = index
+-            control.addTarget(self, action: #selector(categoryChanged(_:)), for: .valueChanged)
+-
+-            let title = makeTitleLabel("默认词库分类")
+-            let stack = UIStackView(arrangedSubviews: [title, control])
+-            stack.axis = .vertical
+-            stack.spacing = 10
+-            return makeCell(containing: stack, height: nil)
+-
+-        default:
+-            // 循环朗读次数
+-            let stepper = UIStepper()
+-            stepper.minimumValue = 1
+-            stepper.maximumValue = 5
+-            stepper.stepValue = 1
+-            stepper.value = Double(SettingsStore.shared.loopCount)
+-            stepper.addTarget(self, action: #selector(stepperChanged(_:)), for: .valueChanged)
+-
+-            let valueLabel = UILabel()
+-            valueLabel.text = "\(SettingsStore.shared.loopCount) 次"
+-            valueLabel.font = UIFont.boldSystemFont(ofSize: 14)
+-            valueLabel.textColor = Theme.primary
+-            valueLabel.textAlignment = .right
+-            valueLabel.tag = 9002
+-            valueLabel.setContentHuggingPriority(UILayoutPriorityRequired, for: .horizontal)
+-            valueLabel.widthAnchor.constraint(equalToConstant: 40).isActive = true
+-
+-            let rowView = makeControlRow(title: "语音循环朗读次数", control: nil, trailing: stepper, extra: valueLabel)
+-            return makeCell(containing: rowView, height: nil)
+-        }
++        goalSlider.minimumValue = Float(AppConfig.minDailyGoal)
++        goalSlider.maximumValue = Float(AppConfig.maxDailyGoal)
++        goalSlider.minimumTrackTintColor = Theme.primary
++        goalSlider.maximumTrackTintColor = Theme.separator
++        autoPlaySwitch.onTintColor = Theme.primary
++        categoryControl.tintColor = Theme.primary
++        goalValueLabel.textColor = Theme.primary
++        loopValueLabel.textColor = Theme.primary
++        clearTitleLabel.textColor = Theme.danger
+     }
+ 
+-    // MARK: - 分组二：数据管理
+-
+-    private func dataCell(row: Int) -> UITableViewCell {
+-        switch row {
+-        case 0:
+-            let cell = makeCell(containing: makeValueRow(title: "导出词库 JSON 备份",
+-                                                        value: "\(WordStore.shared.count) 条"),
+-                                height: nil)
+-            cell.accessoryType = .disclosureIndicator
+-            cell.selectionStyle = .default
+-            return cell
+-        case 1:
+-            let cell = makeCell(containing: makeValueRow(title: "从 JSON 文件导入词库", value: "自定义格式"),
+-                                height: nil)
+-            cell.accessoryType = .disclosureIndicator
+-            cell.selectionStyle = .default
+-            return cell
+-        default:
+-            let cell = makeCell(containing: makeValueRow(title: "清空全部词库数据", value: nil, danger: true),
+-                                height: nil)
+-            cell.accessoryType = .none
+-            cell.selectionStyle = .default
+-            return cell
+-        }
++    override func viewWillAppear(_ animated: Bool) {
++        super.viewWillAppear(animated)
++        refreshValues()
+     }
+ 
+-    // MARK: - 分组三：系统信息
+-
+-    private func infoCell(row: Int) -> UITableViewCell {
+-        switch row {
+-        case 0:
+-            let cell = makeCell(containing: makeValueRow(title: "版本号", value: "V\(AppConfig.version)"), height: nil)
+-            cell.selectionStyle = .none
+-            return cell
+-        case 1:
+-            let cell = makeCell(containing: makeValueRow(title: "本地存储占用",
+-                                                        value: Storage.sizeDescription(of: AppConfig.wordsFileName)),
+-                                height: nil)
+-            cell.selectionStyle = .none
+-            return cell
+-        default:
+-            let cell = makeCell(containing: makeValueRow(title: "关于随身记单词", value: nil), height: nil)
+-            cell.accessoryType = .disclosureIndicator
+-            cell.selectionStyle = .default
+-            return cell
+-        }
++    /// 把当前设置和数据状态回填到静态单元格里的控件
++    fileprivate func refreshValues() {
++        let settings = SettingsStore.shared
++        goalSlider.value = Float(settings.dailyGoal)
++        goalValueLabel.text = "\(settings.dailyGoal) 个"
++        autoPlaySwitch.isOn = settings.autoPlay
++        categoryControl.selectedSegmentIndex = WordCategory.all.index { $0.rawValue == settings.preferredCategory } ?? 0
++        loopStepper.value = Double(settings.loopCount)
++        loopValueLabel.text = "\(settings.loopCount) 次"
++        exportCountLabel.text = "\(WordStore.shared.count) 条"
++        versionLabel.text = "V\(AppConfig.version)"
++        storageLabel.text = Storage.sizeDescription(of: AppConfig.wordsFileName)
+     }
+ 
+-    // MARK: - 单元格工厂
++    // MARK: - 单元格背景（静态单元格同样走这个回调）
+ 
+-    private func makeCell(containing content: UIView, height: CGFloat?) -> UITableViewCell {
+-        let cell = UITableViewCell(style: .default, reuseIdentifier: nil)
++    override func tableView(_ tableView: UITableView, willDisplay cell: UITableViewCell, forRowAt indexPath: IndexPath) {
+         cell.backgroundColor = Theme.card
+-        cell.textLabel?.isHidden = true
+-        content.translatesAutoresizingMaskIntoConstraints = false
+-        cell.contentView.addSubview(content)
+-        NSLayoutConstraint.activate([
+-            content.leadingAnchor.constraint(equalTo: cell.contentView.leadingAnchor, constant: 16),
+-            content.trailingAnchor.constraint(equalTo: cell.contentView.trailingAnchor, constant: -16),
+-            content.topAnchor.constraint(equalTo: cell.contentView.topAnchor, constant: 12),
+-            content.bottomAnchor.constraint(equalTo: cell.contentView.bottomAnchor, constant: -12)
+-        ])
+-        if let height = height {
+-            content.heightAnchor.constraint(equalToConstant: height).isActive = true
+-        }
+-        return cell
+-    }
+-
+-    private func makeTitleLabel(_ text: String) -> UILabel {
+-        let label = UILabel()
+-        label.text = text
+-        label.font = Theme.bodyFont(15)
+-        label.textColor = Theme.textPrimary
+-        return label
+-    }
+-
+-    private func makeValueRow(title: String, value: String?, danger: Bool = false) -> UIView {
+-        let titleLabel = makeTitleLabel(title)
+-        titleLabel.textColor = danger ? Theme.danger : Theme.textPrimary
+-
+-        let valueLabel = UILabel()
+-        valueLabel.text = value
+-        valueLabel.font = Theme.bodyFont(13)
+-        valueLabel.textColor = Theme.textSecondary
+-        valueLabel.textAlignment = .right
+-        valueLabel.setContentHuggingPriority(UILayoutPriorityRequired, for: .horizontal)
+-
+-        let row = UIStackView(arrangedSubviews: [titleLabel, UIView(), valueLabel])
+-        row.axis = .horizontal
+-        row.spacing = 8
+-        row.alignment = .center
+-        return row
+-    }
+-
+-    private func makeControlRow(title: String, control: UIView?, trailing: UIView?, extra: UIView? = nil) -> UIView {
+-        let titleLabel = makeTitleLabel(title)
+-        titleLabel.setContentHuggingPriority(UILayoutPriorityRequired, for: .horizontal)
+-
+-        var views: [UIView] = [titleLabel, UIView()]
+-        if let control = control {
+-            views.append(control)
+-        }
+-        if let trailing = trailing {
+-            views.append(trailing)
+-        }
+-        if let extra = extra {
+-            views.append(extra)
+-        }
+-
+-        let row = UIStackView(arrangedSubviews: views)
+-        row.axis = .horizontal
+-        row.spacing = 10
+-        row.alignment = .center
+-
+-        if let control = control {
+-            control.setContentHuggingPriority(UILayoutPriorityDefaultLow, for: .horizontal)
+-            control.setContentCompressionResistancePriority(UILayoutPriorityDefaultLow, for: .horizontal)
+-        }
+-        return row
+     }
+ 
+     // MARK: - UITableViewDelegate
+ 
+-    func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
++    override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+         tableView.deselectRow(at: indexPath, animated: true)
+         if indexPath.section == 1 {
+             switch indexPath.row {
+@@ -303,29 +99,25 @@
+ 
+     // MARK: - 控件响应
+ 
+-    @objc private func goalChanged(_ sender: UISlider) {
++    @IBAction func goalChanged(_ sender: UISlider) {
+         let value = Int((sender.value / 5.0).rounded()) * 5
+         SettingsStore.shared.dailyGoal = value
+-        if let label = tableView.viewWithTag(9001) as? UILabel {
+-            label.text = "\(value) 个"
+-        }
++        goalValueLabel.text = "\(value) 个"
+     }
+ 
+-    @objc private func autoPlayChanged(_ sender: UISwitch) {
++    @IBAction func autoPlayChanged(_ sender: UISwitch) {
+         SettingsStore.shared.autoPlay = sender.isOn
+     }
+ 
+-    @objc private func categoryChanged(_ sender: UISegmentedControl) {
++    @IBAction func categoryChanged(_ sender: UISegmentedControl) {
+         let index = max(min(sender.selectedSegmentIndex, WordCategory.all.count - 1), 0)
+         SettingsStore.shared.preferredCategory = WordCategory.all[index].rawValue
+     }
+ 
+-    @objc private func stepperChanged(_ sender: UIStepper) {
++    @IBAction func stepperChanged(_ sender: UIStepper) {
+         let value = Int(sender.value)
+         SettingsStore.shared.loopCount = value
+-        if let label = tableView.viewWithTag(9002) as? UILabel {
+-            label.text = "\(value) 次"
+-        }
++        loopValueLabel.text = "\(value) 次"
+     }
+ 
+     // MARK: - 数据管理动作
+@@ -336,6 +128,12 @@
+             return
+         }
+         let controller = UIActivityViewController(activityItems: [url], applicationActivities: nil)
++        // iPad 上分享面板以 popover 形式弹出，必须指定锚点，否则会直接崩溃
++        if let popover = controller.popoverPresentationController {
++            popover.sourceView = view
++            popover.sourceRect = CGRect(x: view.bounds.midX, y: view.bounds.midY, width: 1, height: 1)
++            popover.permittedArrowDirections = []
++        }
+         present(controller, animated: true, completion: nil)
+     }
+ 
+@@ -351,7 +149,7 @@
+                     confirmTitle: "确认清空",
+                     destructive: true) { [weak self] in
+             WordStore.shared.removeAll()
+-            self?.tableView.reloadData()
++            self?.refreshValues()
+             self?.showAlert(title: "已清空", message: "词库已重置，可在词库页重新添加单词。")
+         }
+     }
+@@ -371,7 +169,7 @@
+         }
+         do {
+             let result = try WordStore.shared.importJSON(from: url)
+-            tableView.reloadData()
++            refreshValues()
+             showAlert(title: "导入完成",
+                       message: "成功导入 \(result.added) 个单词，跳过 \(result.skipped) 个重复项。")
+         } catch let error as WordStore.ImportError {
+diff -ruN '--exclude=docs' '--exclude=.DS_Store' a/WordPocket/Controllers/StatsViewController.swift b/WordPocket/Controllers/StatsViewController.swift
+--- a/WordPocket/Controllers/StatsViewController.swift	2026-11-27 09:45:48.748000000 +0000
++++ b/WordPocket/Controllers/StatsViewController.swift	2026-11-27 09:45:48.764000000 +0000
+@@ -215,14 +215,14 @@
+         name.text = title
+         name.font = Theme.bodyFont(13)
+         name.textColor = Theme.textPrimary
+-        name.setContentHuggingPriority(UILayoutPriorityRequired, for: .horizontal)
++        name.setContentHuggingPriority(LayoutPriorityCompat.required, for: .horizontal)
+ 
+         let value = UILabel()
+         value.text = detail
+         value.font = Theme.bodyFont(12)
+         value.textColor = Theme.textSecondary
+         value.textAlignment = .right
+-        value.setContentHuggingPriority(UILayoutPriorityRequired, for: .horizontal)
++        value.setContentHuggingPriority(LayoutPriorityCompat.required, for: .horizontal)
+ 
+         let bar = UIKitCompat.makeProgressView()
+         bar.progressTintColor = color
+diff -ruN '--exclude=docs' '--exclude=.DS_Store' a/WordPocket/Controllers/TodayStudyViewController.swift b/WordPocket/Controllers/TodayStudyViewController.swift
+--- a/WordPocket/Controllers/TodayStudyViewController.swift	2026-11-27 09:45:48.748000000 +0000
++++ b/WordPocket/Controllers/TodayStudyViewController.swift	2026-11-27 09:45:48.760000000 +0000
 @@ -429,7 +429,7 @@
  
      @objc private func flipTapped() {
@@ -72,9 +679,34 @@ diff -ru orig/WordPocket/WordPocket/Controllers/TodayStudyViewController.swift /
          UIView.transition(with: cardView, duration: 0.4, options: [options, .showHideTransitionViews], animations: {
              self.applyCardFace()
          }, completion: nil)
-diff -ru orig/WordPocket/WordPocket/Services/DictionaryService.swift /workspace/projects/c655f880-b841-445a-a237-d9477ccb513f/app/WordPocket/WordPocket/Services/DictionaryService.swift
---- orig/WordPocket/WordPocket/Services/DictionaryService.swift	2026-11-27 15:51:30.000000000 +0000
-+++ /workspace/projects/c655f880-b841-445a-a237-d9477ccb513f/app/WordPocket/WordPocket/Services/DictionaryService.swift	2026-11-27 08:51:48.789303277 +0000
+@@ -443,8 +443,14 @@
+     @objc private func knowTapped() {
+         guard currentIndex < queue.count else { return }
+         let word = queue[currentIndex]
+-        StudyStore.shared.markMastered(word)
++        // 认识 = 按艾宾浩斯推进一个复习阶段（1→2→4→7→15→30 天）；
++        // 走完最后一个阶段才算「已掌握」。
++        // 原写法先 toggle 掌握再推进阶段：一次「认识」就直接掌握、复习计划失效，
++        // 且队列里全是已掌握单词时 toggle 会把它们反而改成未掌握。
+         StudyStore.shared.markLearned(word)
++        if word.stage >= AppConfig.reviewIntervals.count - 1 && !word.isMastered {
++            StudyStore.shared.markMastered(word)
++        }
+         advance()
+     }
+ 
+@@ -456,7 +462,7 @@
+         for reason in reasons {
+             sheet.addAction(UIAlertAction(title: reason, style: .default, handler: { [weak self] _ in
+                 StudyStore.shared.markWrong(word, reason: reason)
+-                StudyStore.shared.markLearned(word)
++                StudyStore.shared.markLearned(word, advance: false)
+                 self?.advance()
+             }))
+         }
+diff -ruN '--exclude=docs' '--exclude=.DS_Store' a/WordPocket/Services/DictionaryService.swift b/WordPocket/Services/DictionaryService.swift
+--- a/WordPocket/Services/DictionaryService.swift	2026-11-27 09:45:48.748000000 +0000
++++ b/WordPocket/Services/DictionaryService.swift	2026-11-27 09:45:48.764000000 +0000
 @@ -65,7 +65,9 @@
          configuration.timeoutIntervalForRequest = AppConfig.requestTimeout
          configuration.timeoutIntervalForResource = AppConfig.requestTimeout * 2
@@ -112,9 +744,376 @@ diff -ru orig/WordPocket/WordPocket/Services/DictionaryService.swift /workspace/
          // 请求结束，先清空任务引用，避免循环引用与重复回调
          let callback = completion
          completion = nil
-diff -ru orig/WordPocket/WordPocket/Store/WordStore.swift /workspace/projects/c655f880-b841-445a-a237-d9477ccb513f/app/WordPocket/WordPocket/Store/WordStore.swift
---- orig/WordPocket/WordPocket/Store/WordStore.swift	2026-11-27 16:01:22.000000000 +0000
-+++ /workspace/projects/c655f880-b841-445a-a237-d9477ccb513f/app/WordPocket/WordPocket/Store/WordStore.swift	2026-11-27 08:50:48.163372873 +0000
+diff -ruN '--exclude=docs' '--exclude=.DS_Store' a/WordPocket/Settings.storyboard b/WordPocket/Settings.storyboard
+--- a/WordPocket/Settings.storyboard	1970-01-01 00:00:00.000000000 +0000
++++ b/WordPocket/Settings.storyboard	2026-11-27 09:45:48.768000000 +0000
+@@ -0,0 +1,343 @@
++<?xml version="1.0" encoding="UTF-8"?>
++<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="11762" systemVersion="16A323" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" colorMatched="YES" initialViewController="SVC-tv-001">
++    <dependencies>
++        <deployment identifier="iOS"/>
++        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="11757"/>
++        <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
++    </dependencies>
++    <scenes>
++        <!--我的设置（静态表视图）-->
++        <scene sceneID="SSC-sc-001">
++            <objects>
++                <tableViewController storyboardIdentifier="SettingsViewController" title="我的设置" id="SVC-tv-001" customClass="SettingsViewController" customModule="WordPocket" customModuleProvider="target" sceneMemberID="viewController">
++                    <tableView key="view" clipsSubviews="YES" contentMode="scaleToFill" alwaysBounceVertical="YES" dataMode="static" style="grouped" separatorStyle="default" rowHeight="52" sectionHeaderHeight="18" sectionFooterHeight="18" id="STV-tv-001">
++                        <rect key="frame" x="0.0" y="0.0" width="375" height="667"/>
++                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
++                        <sections>
++                            <tableViewSection headerTitle="学习偏好" footerTitle="每日目标会同步到「今日学习」，循环次数作用于卡片与详情页的朗读按钮。" id="S09-07-210">
++                                <cells>
++                                    <tableViewCell clipsSubviews="YES" contentMode="scaleToFill" selectionStyle="none" indentationWidth="10" rowHeight="52" id="S01-07-002">
++                                        <rect key="frame" x="0.0" y="0.0" width="375" height="52"/>
++                                        <autoresizingMask key="autoresizingMask"/>
++                                        <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" tableViewCell="S01-07-002" id="S03-07-004">
++                                            <rect key="frame" x="0.0" y="0.0" width="375" height="52"/>
++                                            <autoresizingMask key="autoresizingMask"/>
++                                            <subviews>
++                                                <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="751" text="每日学习目标" textAlignment="natural" lineBreakMode="tailTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="S05-07-006">
++                                                    <fontDescription key="fontDescription" type="system" pointSize="15"/>
++                                                    <nil key="textColor"/>
++                                                    <nil key="highlightedColor"/>
++                                                </label>
++<slider opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" value="20" minValue="5" maxValue="100" translatesAutoresizingMaskIntoConstraints="NO" id="SLD-gl-001">
++                                                    <connections>
++                                                        <action selector="goalChanged:" destination="SVC-tv-001" eventType="valueChanged" id="S07-07-008"/>
++                                                    </connections>
++                                                </slider>
++<label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="750" text="20 个" textAlignment="right" lineBreakMode="tailTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="GVL-gl-001">
++                                                    <fontDescription key="fontDescription" type="boldSystem" pointSize="14"/>
++                                                    <nil key="textColor"/>
++                                                    <nil key="highlightedColor"/>
++                                                </label>
++                                            </subviews>
++                                            <constraints>
++                                                <constraint firstItem="S05-07-006" firstAttribute="leading" secondItem="S03-07-004" secondAttribute="leadingMargin" constant="8" id="S09-07-010"/>
++<constraint firstItem="S05-07-006" firstAttribute="centerY" secondItem="S03-07-004" secondAttribute="centerY" id="S11-07-012"/>
++<constraint firstItem="SLD-gl-001" firstAttribute="leading" secondItem="S05-07-006" secondAttribute="trailing" constant="10" id="S13-07-014"/>
++<constraint firstItem="SLD-gl-001" firstAttribute="centerY" secondItem="S03-07-004" secondAttribute="centerY" id="S15-07-016"/>
++<constraint firstItem="GVL-gl-001" firstAttribute="leading" secondItem="SLD-gl-001" secondAttribute="trailing" constant="10" id="S17-07-018"/>
++<constraint firstItem="GVL-gl-001" firstAttribute="trailing" secondItem="S03-07-004" secondAttribute="trailingMargin" id="S19-07-020"/>
++<constraint firstItem="GVL-gl-001" firstAttribute="centerY" secondItem="S03-07-004" secondAttribute="centerY" id="S21-07-022"/>
++<constraint firstItem="GVL-gl-001" firstAttribute="width" constant="48" id="S23-07-024"/>
++                                            </constraints>
++                                        </tableViewCellContentView>
++                                    </tableViewCell>
++<tableViewCell clipsSubviews="YES" contentMode="scaleToFill" selectionStyle="none" indentationWidth="10" rowHeight="52" id="S29-07-030">
++                                        <rect key="frame" x="0.0" y="0.0" width="375" height="52"/>
++                                        <autoresizingMask key="autoresizingMask"/>
++                                        <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" tableViewCell="S29-07-030" id="S31-07-032">
++                                            <rect key="frame" x="0.0" y="0.0" width="375" height="52"/>
++                                            <autoresizingMask key="autoresizingMask"/>
++                                            <subviews>
++                                                <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="进入卡片自动朗读" textAlignment="natural" lineBreakMode="tailTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="S33-07-034">
++                                                    <fontDescription key="fontDescription" type="system" pointSize="15"/>
++                                                    <nil key="textColor"/>
++                                                    <nil key="highlightedColor"/>
++                                                </label>
++<switch opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="750" verticalHuggingPriority="750" contentHorizontalAlignment="center" contentVerticalAlignment="center" on="YES" translatesAutoresizingMaskIntoConstraints="NO" id="SWT-ap-001">
++                                                    <connections>
++                                                        <action selector="autoPlayChanged:" destination="SVC-tv-001" eventType="valueChanged" id="S35-07-036"/>
++                                                    </connections>
++                                                </switch>
++                                            </subviews>
++                                            <constraints>
++                                                <constraint firstItem="S33-07-034" firstAttribute="leading" secondItem="S31-07-032" secondAttribute="leadingMargin" constant="8" id="S37-07-038"/>
++<constraint firstItem="S33-07-034" firstAttribute="centerY" secondItem="S31-07-032" secondAttribute="centerY" id="S39-07-040"/>
++<constraint firstItem="SWT-ap-001" firstAttribute="trailing" secondItem="S31-07-032" secondAttribute="trailingMargin" id="S41-07-042"/>
++<constraint firstItem="SWT-ap-001" firstAttribute="centerY" secondItem="S31-07-032" secondAttribute="centerY" id="S43-07-044"/>
++                                            </constraints>
++                                        </tableViewCellContentView>
++                                    </tableViewCell>
++<tableViewCell clipsSubviews="YES" contentMode="scaleToFill" selectionStyle="none" indentationWidth="10" rowHeight="92" id="S47-07-048">
++                                        <rect key="frame" x="0.0" y="0.0" width="375" height="92"/>
++                                        <autoresizingMask key="autoresizingMask"/>
++                                        <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" tableViewCell="S47-07-048" id="S49-07-050">
++                                            <rect key="frame" x="0.0" y="0.0" width="375" height="92"/>
++                                            <autoresizingMask key="autoresizingMask"/>
++                                            <subviews>
++                                                <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="默认词库分类" textAlignment="natural" lineBreakMode="tailTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="S51-07-052">
++                                                    <fontDescription key="fontDescription" type="system" pointSize="15"/>
++                                                    <nil key="textColor"/>
++                                                    <nil key="highlightedColor"/>
++                                                </label>
++<segmentedControl opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="left" contentVerticalAlignment="top" segmentControlStyle="plain" selectedSegmentIndex="0" translatesAutoresizingMaskIntoConstraints="NO" id="SEG-ct-001">
++                                                    <segments>
++                                                        <segment title="四级"/>
++                                                        <segment title="六级"/>
++                                                        <segment title="雅思"/>
++                                                        <segment title="口语"/>
++                                                    </segments>
++                                                    <connections>
++                                                        <action selector="categoryChanged:" destination="SVC-tv-001" eventType="valueChanged" id="S53-07-054"/>
++                                                    </connections>
++                                                </segmentedControl>
++                                            </subviews>
++                                            <constraints>
++                                                <constraint firstItem="S51-07-052" firstAttribute="leading" secondItem="S49-07-050" secondAttribute="leadingMargin" constant="8" id="S55-07-056"/>
++<constraint firstItem="S51-07-052" firstAttribute="top" secondItem="S49-07-050" secondAttribute="topMargin" constant="4" id="S57-07-058"/>
++<constraint firstItem="SEG-ct-001" firstAttribute="leading" secondItem="S49-07-050" secondAttribute="leadingMargin" constant="8" id="S59-07-060"/>
++<constraint firstItem="SEG-ct-001" firstAttribute="trailing" secondItem="S49-07-050" secondAttribute="trailingMargin" id="S61-07-062"/>
++<constraint firstItem="SEG-ct-001" firstAttribute="top" secondItem="S51-07-052" secondAttribute="bottom" constant="10" id="S63-07-064"/>
++                                            </constraints>
++                                        </tableViewCellContentView>
++                                    </tableViewCell>
++<tableViewCell clipsSubviews="YES" contentMode="scaleToFill" selectionStyle="none" indentationWidth="10" rowHeight="52" id="S67-07-068">
++                                        <rect key="frame" x="0.0" y="0.0" width="375" height="52"/>
++                                        <autoresizingMask key="autoresizingMask"/>
++                                        <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" tableViewCell="S67-07-068" id="S69-07-070">
++                                            <rect key="frame" x="0.0" y="0.0" width="375" height="52"/>
++                                            <autoresizingMask key="autoresizingMask"/>
++                                            <subviews>
++                                                <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="语音循环朗读次数" textAlignment="natural" lineBreakMode="tailTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="S71-07-072">
++                                                    <fontDescription key="fontDescription" type="system" pointSize="15"/>
++                                                    <nil key="textColor"/>
++                                                    <nil key="highlightedColor"/>
++                                                </label>
++<label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="750" text="1 次" textAlignment="right" lineBreakMode="tailTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="LVL-lp-001">
++                                                    <fontDescription key="fontDescription" type="boldSystem" pointSize="14"/>
++                                                    <nil key="textColor"/>
++                                                    <nil key="highlightedColor"/>
++                                                </label>
++<stepper opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="750" verticalHuggingPriority="750" contentHorizontalAlignment="center" contentVerticalAlignment="center" value="1" minimumValue="1" maximumValue="5" translatesAutoresizingMaskIntoConstraints="NO" id="STP-lp-001">
++                                                    <connections>
++                                                        <action selector="stepperChanged:" destination="SVC-tv-001" eventType="valueChanged" id="S73-07-074"/>
++                                                    </connections>
++                                                </stepper>
++                                            </subviews>
++                                            <constraints>
++                                                <constraint firstItem="S71-07-072" firstAttribute="leading" secondItem="S69-07-070" secondAttribute="leadingMargin" constant="8" id="S75-07-076"/>
++<constraint firstItem="S71-07-072" firstAttribute="centerY" secondItem="S69-07-070" secondAttribute="centerY" id="S77-07-078"/>
++<constraint firstItem="STP-lp-001" firstAttribute="trailing" secondItem="S69-07-070" secondAttribute="trailingMargin" id="S79-07-080"/>
++<constraint firstItem="STP-lp-001" firstAttribute="centerY" secondItem="S69-07-070" secondAttribute="centerY" id="S81-07-082"/>
++<constraint firstItem="LVL-lp-001" firstAttribute="trailing" secondItem="STP-lp-001" secondAttribute="leading" constant="-10" id="S83-07-084"/>
++<constraint firstItem="LVL-lp-001" firstAttribute="centerY" secondItem="S69-07-070" secondAttribute="centerY" id="S85-07-086"/>
++<constraint firstItem="LVL-lp-001" firstAttribute="width" constant="40" id="S87-07-088"/>
++                                            </constraints>
++                                        </tableViewCellContentView>
++                                    </tableViewCell>
++                                </cells>
++                            </tableViewSection>
++<tableViewSection headerTitle="数据管理" footerTitle="词库以 JSON 保存在本机 Documents/WordPocket 目录，断网也能正常学习。" id="S11-07-212">
++                                <cells>
++                                    <tableViewCell clipsSubviews="YES" contentMode="scaleToFill" selectionStyle="default" accessoryType="disclosureIndicator" indentationWidth="10" rowHeight="52" id="S93-07-094">
++                                        <rect key="frame" x="0.0" y="0.0" width="375" height="52"/>
++                                        <autoresizingMask key="autoresizingMask"/>
++                                        <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" tableViewCell="S93-07-094" id="S95-07-096">
++                                            <rect key="frame" x="0.0" y="0.0" width="375" height="52"/>
++                                            <autoresizingMask key="autoresizingMask"/>
++                                            <subviews>
++                                                <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="导出词库 JSON 备份" textAlignment="natural" lineBreakMode="tailTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="S97-07-098">
++                                                    <fontDescription key="fontDescription" type="system" pointSize="15"/>
++                                                    <nil key="textColor"/>
++                                                    <nil key="highlightedColor"/>
++                                                </label>
++<label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="750" text="0 条" textAlignment="right" lineBreakMode="tailTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="S99-07-100">
++                                                    <fontDescription key="fontDescription" type="system" pointSize="13"/>
++                                                    <nil key="textColor"/>
++                                                    <nil key="highlightedColor"/>
++                                                </label>
++                                            </subviews>
++                                            <constraints>
++                                                <constraint firstItem="S97-07-098" firstAttribute="leading" secondItem="S95-07-096" secondAttribute="leadingMargin" constant="8" id="S01-07-102"/>
++<constraint firstItem="S97-07-098" firstAttribute="centerY" secondItem="S95-07-096" secondAttribute="centerY" id="S03-07-104"/>
++<constraint firstItem="S99-07-100" firstAttribute="trailing" secondItem="S95-07-096" secondAttribute="trailingMargin" id="S05-07-106"/>
++<constraint firstItem="S99-07-100" firstAttribute="centerY" secondItem="S95-07-096" secondAttribute="centerY" id="S07-07-108"/>
++<constraint firstItem="S99-07-100" firstAttribute="leading" secondItem="S97-07-098" secondAttribute="trailing" relation="greaterThanOrEqual" constant="8" id="S09-07-110"/>
++                                            </constraints>
++                                        </tableViewCellContentView>
++                                    </tableViewCell>
++<tableViewCell clipsSubviews="YES" contentMode="scaleToFill" selectionStyle="default" accessoryType="disclosureIndicator" indentationWidth="10" rowHeight="52" id="S13-07-114">
++                                        <rect key="frame" x="0.0" y="0.0" width="375" height="52"/>
++                                        <autoresizingMask key="autoresizingMask"/>
++                                        <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" tableViewCell="S13-07-114" id="S15-07-116">
++                                            <rect key="frame" x="0.0" y="0.0" width="375" height="52"/>
++                                            <autoresizingMask key="autoresizingMask"/>
++                                            <subviews>
++                                                <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="从 JSON 文件导入词库" textAlignment="natural" lineBreakMode="tailTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="S17-07-118">
++                                                    <fontDescription key="fontDescription" type="system" pointSize="15"/>
++                                                    <nil key="textColor"/>
++                                                    <nil key="highlightedColor"/>
++                                                </label>
++<label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="750" text="自定义格式" textAlignment="right" lineBreakMode="tailTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="S19-07-120">
++                                                    <fontDescription key="fontDescription" type="system" pointSize="13"/>
++                                                    <nil key="textColor"/>
++                                                    <nil key="highlightedColor"/>
++                                                </label>
++                                            </subviews>
++                                            <constraints>
++                                                <constraint firstItem="S17-07-118" firstAttribute="leading" secondItem="S15-07-116" secondAttribute="leadingMargin" constant="8" id="S21-07-122"/>
++<constraint firstItem="S17-07-118" firstAttribute="centerY" secondItem="S15-07-116" secondAttribute="centerY" id="S23-07-124"/>
++<constraint firstItem="S19-07-120" firstAttribute="trailing" secondItem="S15-07-116" secondAttribute="trailingMargin" id="S25-07-126"/>
++<constraint firstItem="S19-07-120" firstAttribute="centerY" secondItem="S15-07-116" secondAttribute="centerY" id="S27-07-128"/>
++<constraint firstItem="S19-07-120" firstAttribute="leading" secondItem="S17-07-118" secondAttribute="trailing" relation="greaterThanOrEqual" constant="8" id="S29-07-130"/>
++                                            </constraints>
++                                        </tableViewCellContentView>
++                                    </tableViewCell>
++<tableViewCell clipsSubviews="YES" contentMode="scaleToFill" selectionStyle="default" indentationWidth="10" rowHeight="52" id="S31-07-132">
++                                        <rect key="frame" x="0.0" y="0.0" width="375" height="52"/>
++                                        <autoresizingMask key="autoresizingMask"/>
++                                        <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" tableViewCell="S31-07-132" id="S33-07-134">
++                                            <rect key="frame" x="0.0" y="0.0" width="375" height="52"/>
++                                            <autoresizingMask key="autoresizingMask"/>
++                                            <subviews>
++                                                <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="清空全部词库数据" textAlignment="natural" lineBreakMode="tailTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="S35-07-136">
++                                                    <fontDescription key="fontDescription" type="system" pointSize="15"/>
++                                                    <nil key="textColor"/>
++                                                    <nil key="highlightedColor"/>
++                                                </label>
++<label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="750" text="" textAlignment="right" lineBreakMode="tailTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="S37-07-138">
++                                                    <fontDescription key="fontDescription" type="system" pointSize="13"/>
++                                                    <nil key="textColor"/>
++                                                    <nil key="highlightedColor"/>
++                                                </label>
++                                            </subviews>
++                                            <constraints>
++                                                <constraint firstItem="S35-07-136" firstAttribute="leading" secondItem="S33-07-134" secondAttribute="leadingMargin" constant="8" id="S39-07-140"/>
++<constraint firstItem="S35-07-136" firstAttribute="centerY" secondItem="S33-07-134" secondAttribute="centerY" id="S41-07-142"/>
++<constraint firstItem="S37-07-138" firstAttribute="trailing" secondItem="S33-07-134" secondAttribute="trailingMargin" id="S43-07-144"/>
++<constraint firstItem="S37-07-138" firstAttribute="centerY" secondItem="S33-07-134" secondAttribute="centerY" id="S45-07-146"/>
++<constraint firstItem="S37-07-138" firstAttribute="leading" secondItem="S35-07-136" secondAttribute="trailing" relation="greaterThanOrEqual" constant="8" id="S47-07-148"/>
++                                            </constraints>
++                                        </tableViewCellContentView>
++                                    </tableViewCell>
++                                </cells>
++                            </tableViewSection>
++<tableViewSection headerTitle="系统信息" id="S13-07-214">
++                                <cells>
++                                    <tableViewCell clipsSubviews="YES" contentMode="scaleToFill" selectionStyle="none" indentationWidth="10" rowHeight="52" id="S51-07-152">
++                                        <rect key="frame" x="0.0" y="0.0" width="375" height="52"/>
++                                        <autoresizingMask key="autoresizingMask"/>
++                                        <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" tableViewCell="S51-07-152" id="S53-07-154">
++                                            <rect key="frame" x="0.0" y="0.0" width="375" height="52"/>
++                                            <autoresizingMask key="autoresizingMask"/>
++                                            <subviews>
++                                                <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="版本号" textAlignment="natural" lineBreakMode="tailTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="S55-07-156">
++                                                    <fontDescription key="fontDescription" type="system" pointSize="15"/>
++                                                    <nil key="textColor"/>
++                                                    <nil key="highlightedColor"/>
++                                                </label>
++<label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="750" text="V1.0" textAlignment="right" lineBreakMode="tailTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="S57-07-158">
++                                                    <fontDescription key="fontDescription" type="system" pointSize="13"/>
++                                                    <nil key="textColor"/>
++                                                    <nil key="highlightedColor"/>
++                                                </label>
++                                            </subviews>
++                                            <constraints>
++                                                <constraint firstItem="S55-07-156" firstAttribute="leading" secondItem="S53-07-154" secondAttribute="leadingMargin" constant="8" id="S59-07-160"/>
++<constraint firstItem="S55-07-156" firstAttribute="centerY" secondItem="S53-07-154" secondAttribute="centerY" id="S61-07-162"/>
++<constraint firstItem="S57-07-158" firstAttribute="trailing" secondItem="S53-07-154" secondAttribute="trailingMargin" id="S63-07-164"/>
++<constraint firstItem="S57-07-158" firstAttribute="centerY" secondItem="S53-07-154" secondAttribute="centerY" id="S65-07-166"/>
++<constraint firstItem="S57-07-158" firstAttribute="leading" secondItem="S55-07-156" secondAttribute="trailing" relation="greaterThanOrEqual" constant="8" id="S67-07-168"/>
++                                            </constraints>
++                                        </tableViewCellContentView>
++                                    </tableViewCell>
++<tableViewCell clipsSubviews="YES" contentMode="scaleToFill" selectionStyle="none" indentationWidth="10" rowHeight="52" id="S71-07-172">
++                                        <rect key="frame" x="0.0" y="0.0" width="375" height="52"/>
++                                        <autoresizingMask key="autoresizingMask"/>
++                                        <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" tableViewCell="S71-07-172" id="S73-07-174">
++                                            <rect key="frame" x="0.0" y="0.0" width="375" height="52"/>
++                                            <autoresizingMask key="autoresizingMask"/>
++                                            <subviews>
++                                                <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="本地存储占用" textAlignment="natural" lineBreakMode="tailTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="S75-07-176">
++                                                    <fontDescription key="fontDescription" type="system" pointSize="15"/>
++                                                    <nil key="textColor"/>
++                                                    <nil key="highlightedColor"/>
++                                                </label>
++<label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="750" text="0 KB" textAlignment="right" lineBreakMode="tailTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="S77-07-178">
++                                                    <fontDescription key="fontDescription" type="system" pointSize="13"/>
++                                                    <nil key="textColor"/>
++                                                    <nil key="highlightedColor"/>
++                                                </label>
++                                            </subviews>
++                                            <constraints>
++                                                <constraint firstItem="S75-07-176" firstAttribute="leading" secondItem="S73-07-174" secondAttribute="leadingMargin" constant="8" id="S79-07-180"/>
++<constraint firstItem="S75-07-176" firstAttribute="centerY" secondItem="S73-07-174" secondAttribute="centerY" id="S81-07-182"/>
++<constraint firstItem="S77-07-178" firstAttribute="trailing" secondItem="S73-07-174" secondAttribute="trailingMargin" id="S83-07-184"/>
++<constraint firstItem="S77-07-178" firstAttribute="centerY" secondItem="S73-07-174" secondAttribute="centerY" id="S85-07-186"/>
++<constraint firstItem="S77-07-178" firstAttribute="leading" secondItem="S75-07-176" secondAttribute="trailing" relation="greaterThanOrEqual" constant="8" id="S87-07-188"/>
++                                            </constraints>
++                                        </tableViewCellContentView>
++                                    </tableViewCell>
++<tableViewCell clipsSubviews="YES" contentMode="scaleToFill" selectionStyle="default" accessoryType="disclosureIndicator" indentationWidth="10" rowHeight="52" id="S91-07-192">
++                                        <rect key="frame" x="0.0" y="0.0" width="375" height="52"/>
++                                        <autoresizingMask key="autoresizingMask"/>
++                                        <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" tableViewCell="S91-07-192" id="S93-07-194">
++                                            <rect key="frame" x="0.0" y="0.0" width="375" height="52"/>
++                                            <autoresizingMask key="autoresizingMask"/>
++                                            <subviews>
++                                                <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="关于随身记单词" textAlignment="natural" lineBreakMode="tailTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="S95-07-196">
++                                                    <fontDescription key="fontDescription" type="system" pointSize="15"/>
++                                                    <nil key="textColor"/>
++                                                    <nil key="highlightedColor"/>
++                                                </label>
++<label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="750" text="" textAlignment="right" lineBreakMode="tailTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="S97-07-198">
++                                                    <fontDescription key="fontDescription" type="system" pointSize="13"/>
++                                                    <nil key="textColor"/>
++                                                    <nil key="highlightedColor"/>
++                                                </label>
++                                            </subviews>
++                                            <constraints>
++                                                <constraint firstItem="S95-07-196" firstAttribute="leading" secondItem="S93-07-194" secondAttribute="leadingMargin" constant="8" id="S99-07-200"/>
++<constraint firstItem="S95-07-196" firstAttribute="centerY" secondItem="S93-07-194" secondAttribute="centerY" id="S01-07-202"/>
++<constraint firstItem="S97-07-198" firstAttribute="trailing" secondItem="S93-07-194" secondAttribute="trailingMargin" id="S03-07-204"/>
++<constraint firstItem="S97-07-198" firstAttribute="centerY" secondItem="S93-07-194" secondAttribute="centerY" id="S05-07-206"/>
++<constraint firstItem="S97-07-198" firstAttribute="leading" secondItem="S95-07-196" secondAttribute="trailing" relation="greaterThanOrEqual" constant="8" id="S07-07-208"/>
++                                            </constraints>
++                                        </tableViewCellContentView>
++                                    </tableViewCell>
++                                </cells>
++                            </tableViewSection>
++                        </sections>
++                        <connections>
++                            <outlet property="dataSource" destination="SVC-tv-001" id="S15-07-216"/>
++                            <outlet property="delegate" destination="SVC-tv-001" id="S17-07-218"/>
++                        </connections>
++                    </tableView>
++                    <connections>
++                        <outlet property="goalSlider" destination="SLD-gl-001" id="S25-07-026"/>
++<outlet property="goalValueLabel" destination="GVL-gl-001" id="S27-07-028"/>
++<outlet property="autoPlaySwitch" destination="SWT-ap-001" id="S45-07-046"/>
++<outlet property="categoryControl" destination="SEG-ct-001" id="S65-07-066"/>
++<outlet property="loopStepper" destination="STP-lp-001" id="S89-07-090"/>
++<outlet property="loopValueLabel" destination="LVL-lp-001" id="S91-07-092"/>
++<outlet property="exportCountLabel" destination="S99-07-100" id="S11-07-112"/>
++<outlet property="clearTitleLabel" destination="S35-07-136" id="S49-07-150"/>
++<outlet property="versionLabel" destination="S57-07-158" id="S69-07-170"/>
++<outlet property="storageLabel" destination="S77-07-178" id="S89-07-190"/>
++                    </connections>
++                </tableViewController>
++                <placeholder placeholderIdentifier="IBFirstResponder" id="SFR-fr-001" userLabel="First Responder" sceneMemberID="firstResponder"/>
++            </objects>
++            <point key="canvasLocation" x="0.0" y="0.0"/>
++        </scene>
++    </scenes>
++</document>
+diff -ruN '--exclude=docs' '--exclude=.DS_Store' a/WordPocket/Store/StudyStore.swift b/WordPocket/Store/StudyStore.swift
+--- a/WordPocket/Store/StudyStore.swift	2026-11-27 09:45:48.748000000 +0000
++++ b/WordPocket/Store/StudyStore.swift	2026-11-27 09:45:48.768000000 +0000
+@@ -65,10 +65,14 @@
+     }
+ 
+     /// 学会一个单词（掌握数由 markMastered 单独统计，此处不重复累加）
+-    func markLearned(_ word: Word) {
++    /// advance = false 用于「不认识」：只计入今日学习量，不推进复习阶段
++    /// （否则刚记错的词会被直接排到 2 天后，失去当天/次日复习的意义）
++    func markLearned(_ word: Word, advance: Bool = true) {
+         let record = todayRecord()
+         record.learnedCount += 1
+-        word.advanceReviewStage()
++        if advance {
++            word.advanceReviewStage()
++        }
+         WordStore.shared.update(word)
+         save()
+     }
+diff -ruN '--exclude=docs' '--exclude=.DS_Store' a/WordPocket/Store/WordStore.swift b/WordPocket/Store/WordStore.swift
+--- a/WordPocket/Store/WordStore.swift	2026-11-27 09:45:48.748000000 +0000
++++ b/WordPocket/Store/WordStore.swift	2026-11-27 09:45:48.768000000 +0000
 @@ -117,7 +117,10 @@
          var buckets: [String: [Word]] = [:]
          for word in list {
@@ -149,9 +1148,9 @@ diff -ru orig/WordPocket/WordPocket/Store/WordStore.swift /workspace/projects/c6
          markDirty()
      }
  
-diff -ru orig/WordPocket/WordPocket/Views/WordCardCell.swift /workspace/projects/c655f880-b841-445a-a237-d9477ccb513f/app/WordPocket/WordPocket/Views/WordCardCell.swift
---- orig/WordPocket/WordPocket/Views/WordCardCell.swift	2026-11-27 15:43:54.000000000 +0000
-+++ /workspace/projects/c655f880-b841-445a-a237-d9477ccb513f/app/WordPocket/WordPocket/Views/WordCardCell.swift	2026-11-27 08:52:34.131494781 +0000
+diff -ruN '--exclude=docs' '--exclude=.DS_Store' a/WordPocket/Views/WordCardCell.swift b/WordPocket/Views/WordCardCell.swift
+--- a/WordPocket/Views/WordCardCell.swift	2026-11-27 09:45:48.752000000 +0000
++++ b/WordPocket/Views/WordCardCell.swift	2026-11-27 09:45:48.768000000 +0000
 @@ -26,7 +26,7 @@
  
      // MARK: - 初始化
@@ -161,9 +1160,382 @@ diff -ru orig/WordPocket/WordPocket/Views/WordCardCell.swift /workspace/projects
          super.init(style: style, reuseIdentifier: reuseIdentifier)
          setupUI()
      }
-diff -ru orig/WordPocket/WordPocketTests/WordPocketTests.swift /workspace/projects/c655f880-b841-445a-a237-d9477ccb513f/app/WordPocket/WordPocketTests/WordPocketTests.swift
---- orig/WordPocket/WordPocketTests/WordPocketTests.swift	2026-11-27 16:33:08.000000000 +0000
-+++ /workspace/projects/c655f880-b841-445a-a237-d9477ccb513f/app/WordPocket/WordPocketTests/WordPocketTests.swift	2026-11-27 08:50:48.165470572 +0000
+@@ -52,7 +52,7 @@
+ 
+         spellingLabel.font = UIFont.boldSystemFont(ofSize: 18)
+         spellingLabel.textColor = Theme.textPrimary
+-        spellingLabel.setContentCompressionResistancePriority(UILayoutPriorityRequired, for: .horizontal)
++        spellingLabel.setContentCompressionResistancePriority(LayoutPriorityCompat.required, for: .horizontal)
+ 
+         phoneticLabel.font = Theme.monoFont(12)
+         phoneticLabel.textColor = Theme.textSecondary
+diff -ruN '--exclude=docs' '--exclude=.DS_Store' a/WordPocket.xcodeproj/project.pbxproj b/WordPocket.xcodeproj/project.pbxproj
+--- a/WordPocket.xcodeproj/project.pbxproj	2026-11-27 09:45:48.752000000 +0000
++++ b/WordPocket.xcodeproj/project.pbxproj	2026-11-27 09:45:48.768000000 +0000
+@@ -42,6 +42,8 @@
+ 		000000000000000000000048 /* WrongBookViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000047 /* WrongBookViewController.swift */; };
+ 		00000000000000000000004B /* WordPocketTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000004A /* WordPocketTests.swift */; };
+ 		00000000000000000000004F /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000004E /* LaunchScreen.storyboard */; };
++		000000000000000000000101 /* WordPocketUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000100 /* WordPocketUITests.swift */; };
++		000000000000000000000121 /* Settings.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000120 /* Settings.storyboard */; };
+ /* End PBXBuildFile section */
+ 
+ /* Begin PBXFileReference section */
+@@ -83,6 +85,9 @@
+ 		00000000000000000000004D /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
+ 		000000000000000000000053 /* WordPocket.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = WordPocket.app; sourceTree = BUILT_PRODUCTS_DIR; };
+ 		000000000000000000000054 /* WordPocketTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = WordPocketTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
++		000000000000000000000100 /* WordPocketUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordPocketUITests.swift; sourceTree = "<group>"; };
++		000000000000000000000103 /* WordPocketUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = WordPocketUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
++		000000000000000000000120 /* Settings.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = Settings.storyboard; sourceTree = "<group>"; };
+ /* End PBXFileReference section */
+ 
+ /* Begin PBXFrameworksBuildPhase section */
+@@ -100,6 +105,13 @@
+ 			);
+ 			runOnlyForDeploymentPostprocessing = 0;
+ 		};
++		000000000000000000000105 /* Frameworks */ = {
++			isa = PBXFrameworksBuildPhase;
++			buildActionMask = 2147483647;
++			files = (
++			);
++			runOnlyForDeploymentPostprocessing = 0;
++		};
+ /* End PBXFrameworksBuildPhase section */
+ 
+ /* Begin PBXGroup section */
+@@ -108,6 +120,7 @@
+ 			children = (
+ 				000000000000000000000052 /* WordPocket */,
+ 				000000000000000000000049 /* WordPocketTests */,
++				000000000000000000000102 /* WordPocketUITests */,
+ 				000000000000000000000051 /* Products */,
+ 			);
+ 			sourceTree = "<group>";
+@@ -121,6 +134,7 @@
+ 				000000000000000000000020 /* Services */,
+ 				000000000000000000000025 /* Views */,
+ 				00000000000000000000002E /* Controllers */,
++				000000000000000000000120 /* Settings.storyboard */,
+ 				00000000000000000000004E /* LaunchScreen.storyboard */,
+ 				00000000000000000000004C /* Info.plist */,
+ 			);
+@@ -215,10 +229,19 @@
+ 			children = (
+ 				000000000000000000000053 /* WordPocket.app */,
+ 				000000000000000000000054 /* WordPocketTests.xctest */,
++				000000000000000000000103 /* WordPocketUITests.xctest */,
+ 			);
+ 			name = Products;
+ 			sourceTree = "<group>";
+ 		};
++		000000000000000000000102 /* WordPocketUITests */ = {
++			isa = PBXGroup;
++			children = (
++				000000000000000000000100 /* WordPocketUITests.swift */,
++			);
++			path = WordPocketUITests;
++			sourceTree = "<group>";
++		};
+ /* End PBXGroup section */
+ 
+ /* Begin PBXNativeTarget section */
+@@ -257,6 +280,24 @@
+ 			productReference = 000000000000000000000054 /* WordPocketTests.xctest */;
+ 			productType = "com.apple.product-type.bundle.unit-test";
+ 		};
++		000000000000000000000107 /* WordPocketUITests */ = {
++			isa = PBXNativeTarget;
++			buildConfigurationList = 00000000000000000000010A /* Build configuration list for PBXNativeTarget "WordPocketUITests" */;
++			buildPhases = (
++				000000000000000000000104 /* Sources */,
++				000000000000000000000105 /* Frameworks */,
++				000000000000000000000106 /* Resources */,
++			);
++			buildRules = (
++			);
++			dependencies = (
++				000000000000000000000109 /* PBXTargetDependency */,
++			);
++			name = WordPocketUITests;
++			productName = WordPocketUITests;
++			productReference = 000000000000000000000103 /* WordPocketUITests.xctest */;
++			productType = "com.apple.product-type.bundle.ui-testing";
++		};
+ /* End PBXNativeTarget section */
+ 
+ /* Begin PBXProject section */
+@@ -275,6 +316,11 @@
+ 						ProvisioningStyle = Automatic;
+ 						TestTargetID = 00000000000000000000005B;
+ 					};
++					000000000000000000000107 = {
++						CreatedOnToolsVersion = 8.3.1;
++						ProvisioningStyle = Automatic;
++						TestTargetID = 00000000000000000000005B;
++					};
+ 				};
+ 			};
+ 			buildConfigurationList = 000000000000000000000060 /* Build configuration list for PBXProject "WordPocket" */;
+@@ -293,6 +339,7 @@
+ 			targets = (
+ 				00000000000000000000005B /* WordPocket */,
+ 				00000000000000000000005C /* WordPocketTests */,
++				000000000000000000000107 /* WordPocketUITests */,
+ 			);
+ 		};
+ /* End PBXProject section */
+@@ -303,6 +350,7 @@
+ 			buildActionMask = 2147483647;
+ 			files = (
+ 				00000000000000000000004F /* LaunchScreen.storyboard in Resources */,
++				000000000000000000000121 /* Settings.storyboard in Resources */,
+ 			);
+ 			runOnlyForDeploymentPostprocessing = 0;
+ 		};
+@@ -313,6 +361,13 @@
+ 			);
+ 			runOnlyForDeploymentPostprocessing = 0;
+ 		};
++		000000000000000000000106 /* Resources */ = {
++			isa = PBXResourcesBuildPhase;
++			buildActionMask = 2147483647;
++			files = (
++			);
++			runOnlyForDeploymentPostprocessing = 0;
++		};
+ /* End PBXResourcesBuildPhase section */
+ 
+ /* Begin PBXSourcesBuildPhase section */
+@@ -364,6 +419,14 @@
+ 			);
+ 			runOnlyForDeploymentPostprocessing = 0;
+ 		};
++		000000000000000000000104 /* Sources */ = {
++			isa = PBXSourcesBuildPhase;
++			buildActionMask = 2147483647;
++			files = (
++				000000000000000000000101 /* WordPocketUITests.swift in Sources */,
++			);
++			runOnlyForDeploymentPostprocessing = 0;
++		};
+ /* End PBXSourcesBuildPhase section */
+ 
+ /* Begin PBXContainerItemProxy section */
+@@ -374,6 +437,13 @@
+ 			remoteGlobalIDString = 00000000000000000000005B;
+ 			remoteInfo = WordPocket;
+ 		};
++		000000000000000000000108 /* PBXContainerItemProxy */ = {
++			isa = PBXContainerItemProxy;
++			containerPortal = 00000000000000000000005D /* Project object */;
++			proxyType = 1;
++			remoteGlobalIDString = 00000000000000000000005B;
++			remoteInfo = WordPocket;
++		};
+ /* End PBXContainerItemProxy section */
+ 
+ /* Begin PBXTargetDependency section */
+@@ -382,6 +452,11 @@
+ 			target = 00000000000000000000005B /* WordPocket */;
+ 			targetProxy = 00000000000000000000005F /* PBXContainerItemProxy */;
+ 		};
++		000000000000000000000109 /* PBXTargetDependency */ = {
++			isa = PBXTargetDependency;
++			target = 00000000000000000000005B /* WordPocket */;
++			targetProxy = 000000000000000000000108 /* PBXContainerItemProxy */;
++		};
+ /* End PBXTargetDependency section */
+ 
+ /* Begin PBXVariantGroup section */
+@@ -563,6 +638,38 @@
+ 			};
+ 			name = Release;
+ 		};
++		00000000000000000000010B /* Debug */ = {
++			isa = XCBuildConfiguration;
++			buildSettings = {
++				INFOPLIST_FILE = WordPocketUITests/Info.plist;
++				LD_RUNPATH_SEARCH_PATHS = (
++					"$(inherited)",
++					"@executable_path/Frameworks",
++					"@loader_path/Frameworks",
++				);
++				PRODUCT_BUNDLE_IDENTIFIER = com.course.wordpocket.uitests;
++				PRODUCT_NAME = "$(TARGET_NAME)";
++				SWIFT_VERSION = 5.0;
++				TEST_TARGET_NAME = WordPocket;
++			};
++			name = Debug;
++		};
++		00000000000000000000010C /* Release */ = {
++			isa = XCBuildConfiguration;
++			buildSettings = {
++				INFOPLIST_FILE = WordPocketUITests/Info.plist;
++				LD_RUNPATH_SEARCH_PATHS = (
++					"$(inherited)",
++					"@executable_path/Frameworks",
++					"@loader_path/Frameworks",
++				);
++				PRODUCT_BUNDLE_IDENTIFIER = com.course.wordpocket.uitests;
++				PRODUCT_NAME = "$(TARGET_NAME)";
++				SWIFT_VERSION = 5.0;
++				TEST_TARGET_NAME = WordPocket;
++			};
++			name = Release;
++		};
+ /* End XCBuildConfiguration section */
+ 
+ /* Begin XCConfigurationList section */
+@@ -592,6 +699,15 @@
+ 			);
+ 			defaultConfigurationIsVisible = 0;
+ 			defaultConfigurationName = Release;
++		};
++		00000000000000000000010A /* Build configuration list for PBXNativeTarget "WordPocketUITests" */ = {
++			isa = XCConfigurationList;
++			buildConfigurations = (
++				00000000000000000000010B /* Debug */,
++				00000000000000000000010C /* Release */,
++			);
++			defaultConfigurationIsVisible = 0;
++			defaultConfigurationName = Release;
+ 		};
+ /* End XCConfigurationList section */
+ 	};
+diff -ruN '--exclude=docs' '--exclude=.DS_Store' a/WordPocket.xcodeproj/xcshareddata/xcschemes/WordPocket.xcscheme b/WordPocket.xcodeproj/xcshareddata/xcschemes/WordPocket.xcscheme
+--- a/WordPocket.xcodeproj/xcshareddata/xcschemes/WordPocket.xcscheme	2026-11-27 09:45:48.752000000 +0000
++++ b/WordPocket.xcodeproj/xcshareddata/xcschemes/WordPocket.xcscheme	2026-11-27 09:45:48.768000000 +0000
+@@ -1,8 +1,17 @@
+ <?xml version="1.0" encoding="UTF-8"?>
+-<Scheme LastUpgradeVersion = "0830" version = "1.3">
+-   <BuildAction parallelizeBuildables = "YES" buildImplicitDependencies = "YES">
++<Scheme
++   LastUpgradeVersion = "0830"
++   version = "1.3">
++   <BuildAction
++      parallelizeBuildables = "YES"
++      buildImplicitDependencies = "YES">
+       <BuildActionEntries>
+-         <BuildActionEntry buildForTesting = "YES" buildForRunning = "YES" buildForProfiling = "YES" buildForArchiving = "YES" buildForAnalyzing = "YES">
++         <BuildActionEntry
++            buildForTesting = "YES"
++            buildForRunning = "YES"
++            buildForProfiling = "YES"
++            buildForArchiving = "YES"
++            buildForAnalyzing = "YES">
+             <BuildableReference
+                BuildableIdentifier = "primary"
+                BlueprintIdentifier = "00000000000000000000005B"
+@@ -11,7 +20,16 @@
+                ReferencedContainer = "container:WordPocket.xcodeproj">
+             </BuildableReference>
+          </BuildActionEntry>
+-         <BuildActionEntry buildForTesting = "YES" buildForRunning = "NO" buildForProfiling = "NO" buildForArchiving = "NO" buildForAnalyzing = "NO">
++      </BuildActionEntries>
++   </BuildAction>
++   <TestAction
++      buildConfiguration = "Debug"
++      selectedDebuggerIdentifier = "Xcode.DebuggerFoundation.Debugger.LLDB"
++      selectedLauncherIdentifier = "Xcode.DebuggerFoundation.Launcher.LLDB"
++      shouldUseLaunchSchemeArgsEnv = "YES">
++      <Testables>
++         <TestableReference
++            skipped = "NO">
+             <BuildableReference
+                BuildableIdentifier = "primary"
+                BlueprintIdentifier = "00000000000000000000005C"
+@@ -19,17 +37,14 @@
+                BlueprintName = "WordPocketTests"
+                ReferencedContainer = "container:WordPocket.xcodeproj">
+             </BuildableReference>
+-         </BuildActionEntry>
+-      </BuildActionEntries>
+-   </BuildAction>
+-   <TestAction buildConfiguration = "Debug" selectedDebuggerIdentifier = "Xcode.DebuggerFoundation.Debugger.LLDB" selectedLauncherIdentifier = "Xcode.DebuggerFoundation.Launcher.LLDB" shouldUseLaunchSchemeArgsEnv = "YES">
+-      <Testables>
+-         <TestableReference skipped = "NO">
++         </TestableReference>
++         <TestableReference
++            skipped = "NO">
+             <BuildableReference
+                BuildableIdentifier = "primary"
+-               BlueprintIdentifier = "00000000000000000000005B"
+-               BuildableName = "WordPocketTests.xctest"
+-               BlueprintName = "WordPocketTests"
++               BlueprintIdentifier = "000000000000000000000107"
++               BuildableName = "WordPocketUITests.xctest"
++               BlueprintName = "WordPocketUITests"
+                ReferencedContainer = "container:WordPocket.xcodeproj">
+             </BuildableReference>
+          </TestableReference>
+@@ -37,4 +52,60 @@
+       <MacroExpansion>
+          <BuildableReference
+             BuildableIdentifier = "primary"
+-            
+\ No newline at end of file
++            BlueprintIdentifier = "00000000000000000000005B"
++            BuildableName = "WordPocket.app"
++            BlueprintName = "WordPocket"
++            ReferencedContainer = "container:WordPocket.xcodeproj">
++         </BuildableReference>
++      </MacroExpansion>
++      <AdditionalOptions>
++      </AdditionalOptions>
++   </TestAction>
++   <LaunchAction
++      buildConfiguration = "Debug"
++      selectedDebuggerIdentifier = "Xcode.DebuggerFoundation.Debugger.LLDB"
++      selectedLauncherIdentifier = "Xcode.DebuggerFoundation.Launcher.LLDB"
++      launchStyle = "0"
++      useCustomWorkingDirectory = "NO"
++      ignoresPersistentStateOnLaunch = "NO"
++      debugDocumentVersioning = "YES"
++      debugServiceExtension = "internal"
++      allowLocationSimulation = "YES">
++      <BuildableProductRunnable
++         runnableDebuggingMode = "0">
++            <BuildableReference
++               BuildableIdentifier = "primary"
++               BlueprintIdentifier = "00000000000000000000005B"
++               BuildableName = "WordPocket.app"
++               BlueprintName = "WordPocket"
++               ReferencedContainer = "container:WordPocket.xcodeproj">
++            </BuildableReference>
++      </BuildableProductRunnable>
++      <AdditionalOptions>
++      </AdditionalOptions>
++   </LaunchAction>
++   <ProfileAction
++      buildConfiguration = "Release"
++      shouldUseLaunchSchemeArgsEnv = "YES"
++      savedToolIdentifier = ""
++      useCustomWorkingDirectory = "NO"
++      debugDocumentVersioning = "YES">
++      <BuildableProductRunnable
++         runnableDebuggingMode = "0">
++            <BuildableReference
++               BuildableIdentifier = "primary"
++               BlueprintIdentifier = "00000000000000000000005B"
++               BuildableName = "WordPocket.app"
++               BlueprintName = "WordPocket"
++               ReferencedContainer = "container:WordPocket.xcodeproj">
++            </BuildableReference>
++      </BuildableProductRunnable>
++   </ProfileAction>
++   <AnalyzeAction
++      buildConfiguration = "Debug">
++   </AnalyzeAction>
++   <ArchiveAction
++      buildConfiguration = "Release"
++      revealArchiveInOrganizer = "YES">
++   </ArchiveAction>
++</Scheme>
+diff -ruN '--exclude=docs' '--exclude=.DS_Store' a/WordPocketTests/WordPocketTests.swift b/WordPocketTests/WordPocketTests.swift
+--- a/WordPocketTests/WordPocketTests.swift	2026-11-27 09:45:48.752000000 +0000
++++ b/WordPocketTests/WordPocketTests.swift	2026-11-27 09:45:48.772000000 +0000
 @@ -179,7 +179,7 @@
      func testRegisterValidation() {
          // 用 UUID 生成唯一用户名，避免重复运行时与历史数据冲突
@@ -184,3 +1556,350 @@ diff -ru orig/WordPocket/WordPocketTests/WordPocketTests.swift /workspace/projec
          }
          let letters = buckets.keys.sorted()
          return letters.map { WordSection(letter: $0, words: buckets[$0] ?? []) }
+diff -ruN '--exclude=docs' '--exclude=.DS_Store' a/WordPocketUITests/Info.plist b/WordPocketUITests/Info.plist
+--- a/WordPocketUITests/Info.plist	1970-01-01 00:00:00.000000000 +0000
++++ b/WordPocketUITests/Info.plist	2026-11-27 09:45:48.772000000 +0000
+@@ -0,0 +1,22 @@
++<?xml version="1.0" encoding="UTF-8"?>
++<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
++<plist version="1.0">
++<dict>
++	<key>CFBundleDevelopmentRegion</key>
++	<string>zh_CN</string>
++	<key>CFBundleExecutable</key>
++	<string>$(EXECUTABLE_NAME)</string>
++	<key>CFBundleIdentifier</key>
++	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
++	<key>CFBundleInfoDictionaryVersion</key>
++	<string>6.0</string>
++	<key>CFBundleName</key>
++	<string>$(PRODUCT_NAME)</string>
++	<key>CFBundlePackageType</key>
++	<string>BNDL</string>
++	<key>CFBundleShortVersionString</key>
++	<string>1.0</string>
++	<key>CFBundleVersion</key>
++	<string>1</string>
++</dict>
++</plist>
+diff -ruN '--exclude=docs' '--exclude=.DS_Store' a/WordPocketUITests/WordPocketUITests.swift b/WordPocketUITests/WordPocketUITests.swift
+--- a/WordPocketUITests/WordPocketUITests.swift	1970-01-01 00:00:00.000000000 +0000
++++ b/WordPocketUITests/WordPocketUITests.swift	2026-11-27 09:45:48.772000000 +0000
+@@ -0,0 +1,317 @@
++//
++//  WordPocketUITests.swift
++//  随身记单词 - 界面自动化测试（XCUITest）
++//
++//  每个用例都带 -uitest-reset 启动，清空本地数据后从种子词库开始，互不影响。
++//  关键步骤会截图并保存到测试结果（xcresult）里，可用于测试报告。
++//
++
++import XCTest
++
++class WordPocketUITests: XCTestCase {
++
++    var app: XCUIApplication!
++
++    override func setUp() {
++        super.setUp()
++        continueAfterFailure = false
++        app = XCUIApplication()
++        app.launchArguments = ["-uitest-reset"]
++    }
++
++    // MARK: - 工具方法
++
++    func shot(_ name: String) {
++        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
++        attachment.name = name
++        attachment.lifetime = .keepAlways
++        add(attachment)
++    }
++
++    func waitFor(_ element: XCUIElement, _ timeout: TimeInterval = 8, file: StaticString = #file, line: UInt = #line) {
++        XCTAssertTrue(element.waitForExistence(timeout: timeout), "等待超时：\(element)", file: file, line: line)
++    }
++
++    func type(_ field: XCUIElement, _ text: String) {
++        field.tap()
++        field.typeText(text)
++    }
++
++    /// 关闭标题为 title 的弹窗（点「好的」）
++    func closeAlert(_ title: String, button: String = "好的") {
++        let alert = app.alerts[title]
++        waitFor(alert)
++        shot("弹窗-\(title)")
++        alert.buttons[button].tap()
++    }
++
++    func login(_ user: String = "admin", _ password: String = "admin123") {
++        waitFor(app.buttons["登 录"])
++        type(app.textFields.element(boundBy: 0), user)
++        type(app.secureTextFields.element(boundBy: 0), password)
++        app.buttons["登 录"].tap()
++        closeAlert("登录成功")
++        waitFor(app.tabBars.buttons["今日学习"])
++    }
++
++    // MARK: - 1. 用户管理
++
++    func testLoginFailureThenAdminLogin() {
++        app.launch()
++        waitFor(app.buttons["登 录"])
++        shot("登录页")
++
++        app.buttons["登 录"].tap()
++        closeAlert("登录失败")                       // 空用户名
++
++        type(app.textFields.element(boundBy: 0), "admin")
++        type(app.secureTextFields.element(boundBy: 0), "wrong-pass")
++        app.buttons["登 录"].tap()
++        closeAlert("登录失败")                       // 密码错误
++
++        app.terminate()
++
++        // 重新启动后用正确密码登录
++        app.launch()
++        login()
++        XCTAssertEqual(app.tabBars.buttons.count, 3)
++        shot("主界面-三个Tab")
++    }
++
++    func testRegisterValidationAndLogout() {
++        app.launch()
++        waitFor(app.buttons["注册新账号"])
++        app.buttons["注册新账号"].tap()
++        waitFor(app.navigationBars["注册账号"])
++        shot("注册页")
++
++        type(app.textFields.element(boundBy: 0), "tester01")
++        type(app.secureTextFields.element(boundBy: 0), "123456")
++        type(app.secureTextFields.element(boundBy: 1), "654321")
++        app.buttons["注册并登录"].tap()
++        closeAlert("注册失败")                       // 两次密码不一致
++
++        let confirm = app.secureTextFields.element(boundBy: 1)
++        confirm.tap()
++        for _ in 0..<6 { confirm.typeText(XCUIKeyboardKey.delete.rawValue) }
++        confirm.typeText("123456")
++        app.buttons["注册并登录"].tap()
++        closeAlert("注册成功")
++        waitFor(app.tabBars.buttons["我的"])
++
++        app.tabBars.buttons["我的"].tap()
++        waitFor(app.buttons["退出登录"])
++        shot("我的-普通用户")
++        app.buttons["退出登录"].tap()
++        let alert = app.alerts["退出登录"]
++        waitFor(alert)
++        alert.buttons["确定"].tap()
++        waitFor(app.buttons["登 录"])
++    }
++
++    func testForgotPassword() {
++        app.launch()
++        waitFor(app.buttons["忘记密码？"])
++        app.buttons["忘记密码？"].tap()
++        waitFor(app.navigationBars["找回密码"])
++        type(app.textFields.element(boundBy: 0), "admin")
++        type(app.secureTextFields.element(boundBy: 0), "newpass1")
++        type(app.secureTextFields.element(boundBy: 1), "newpass1")
++        shot("找回密码")
++        app.buttons["重置密码"].tap()
++        closeAlert("重置成功")
++        login("admin", "newpass1")
++    }
++
++    // MARK: - 2. 动态表视图 / 搜索 / 分段 / 树形导航
++
++    func testWordListSearchFilterAndDetail() {
++        app.launch()
++        login()
++        app.tabBars.buttons["全部词库"].tap()
++        waitFor(app.navigationBars["全部词库"])
++        waitFor(app.staticTexts["abandon"])
++        shot("全部词库")
++
++        let search = app.searchFields.element(boundBy: 0)
++        search.tap()
++        search.typeText("aban")
++        waitFor(app.staticTexts["abandon"])
++        XCTAssertFalse(app.staticTexts["benefit"].exists, "搜索后不相关的词应被过滤")
++        shot("搜索-aban")
++        // 清空搜索词
++        search.buttons.element(boundBy: 0).tap()
++        if app.buttons["Cancel"].exists { app.buttons["Cancel"].tap() }
++
++        app.segmentedControls.buttons["已掌握"].tap()
++        shot("筛选-已掌握")
++        waitFor(app.staticTexts["ability"])          // 种子数据中 1 星词默认已掌握
++        XCTAssertFalse(app.staticTexts["abandon"].exists)
++
++        app.segmentedControls.buttons["待复习"].tap()
++        waitFor(app.staticTexts["abandon"])
++        shot("筛选-待复习")
++
++        app.segmentedControls.buttons["全部"].tap()
++        app.staticTexts["abandon"].tap()
++        waitFor(app.navigationBars["单词详情"])
++        shot("单词详情")
++        app.buttons["标记为已掌握"].tap()
++        waitFor(app.buttons["取消已掌握"])
++        app.navigationBars["单词详情"].buttons.element(boundBy: 0).tap()
++        waitFor(app.navigationBars["全部词库"])
++    }
++
++    func testAddWordModalAndDuplicate() {
++        app.launch()
++        login()
++        app.tabBars.buttons["全部词库"].tap()
++        waitFor(app.navigationBars["全部词库"])
++        app.navigationBars["全部词库"].buttons.element(boundBy: app.navigationBars["全部词库"].buttons.count - 1).tap()
++        waitFor(app.navigationBars["添加单词"])
++        shot("添加单词-模态")
++
++        app.buttons["保存到词库"].tap()
++        closeAlert("无法保存")                       // 拼写为空
++
++        type(app.textFields.element(boundBy: 0), "zephyr")
++        type(app.textFields.element(boundBy: 2), "n. 和风\n")   // 回车收起键盘
++        app.buttons["保存到词库"].tap()
++        waitFor(app.navigationBars["全部词库"])
++        let search = app.searchFields.element(boundBy: 0)
++        search.tap()
++        search.typeText("zephyr")
++        waitFor(app.staticTexts["zephyr"])
++        shot("新增单词出现在列表")
++
++        // 重复添加
++        app.navigationBars["全部词库"].buttons.element(boundBy: app.navigationBars["全部词库"].buttons.count - 1).tap()
++        waitFor(app.navigationBars["添加单词"])
++        type(app.textFields.element(boundBy: 0), "abandon")
++        type(app.textFields.element(boundBy: 2), "v. 放弃\n")
++        app.buttons["保存到词库"].tap()
++        closeAlert("重复添加")
++        app.navigationBars["添加单词"].buttons["取消"].tap()
++        waitFor(app.navigationBars["全部词库"])
++    }
++
++    func testSwipeToDelete() {
++        app.launch()
++        login()
++        app.tabBars.buttons["全部词库"].tap()
++        let cell = app.staticTexts["absorb"]
++        waitFor(cell)
++        cell.swipeLeft()
++        let delete = app.buttons["删除"]
++        waitFor(delete)
++        shot("左滑删除")
++        delete.tap()
++        let gone = NSPredicate(format: "exists == false")
++        expectation(for: gone, evaluatedWith: app.staticTexts["absorb"], handler: nil)
++        waitForExpectations(timeout: 5, handler: nil)
++    }
++
++    func testScrollWith300PlusWords() {
++        app.launchArguments = ["-uitest-reset", "-uitest-stress"]
++        app.launch()
++        login()
++        app.tabBars.buttons["全部词库"].tap()
++        let table = app.tables.element(boundBy: 0)
++        waitFor(table)
++        let start = Date()
++        for _ in 0..<8 { table.swipeUp(velocity: .fast) }
++        for _ in 0..<8 { table.swipeDown(velocity: .fast) }
++        let elapsed = Date().timeIntervalSince(start)
++        shot("324条词库滚动后")
++        print("UITEST_SCROLL 16 次快速滑动耗时 \(elapsed) 秒")
++        XCTAssertTrue(app.staticTexts["abandon"].waitForExistence(timeout: 5))
++    }
++
++    // MARK: - 3. 今日学习 / 卡片翻转 / 滑块 / 打卡模态
++
++    func testTodayStudyFlowAndCheckIn() {
++        app.launch()
++        login()
++        waitFor(app.buttons["显示释义"])
++        shot("今日学习-正面")
++        app.buttons["显示释义"].tap()
++        waitFor(app.buttons["返回单词"])
++        shot("今日学习-翻面")
++
++        app.buttons["认识了，下一个"].tap()
++        app.buttons["不认识，加入错题本"].tap()
++        let sheet = app.sheets["这个词怎么没记住？"]
++        waitFor(sheet)
++        shot("错题原因")
++        sheet.buttons["完全遗忘"].tap()
++        app.buttons["跳过这个词"].tap()
++
++        // 每日目标拉到最小 5 个，剩下的词快速学完
++        let slider = app.sliders.element(boundBy: 0)
++        if slider.exists {
++            slider.adjust(toNormalizedSliderPosition: 0)
++            shot("每日目标-滑块")
++        }
++        var guardCount = 0
++        while app.buttons["认识了，下一个"].exists && app.buttons["认识了，下一个"].isHittable && guardCount < 30 {
++            app.buttons["认识了，下一个"].tap()
++            guardCount += 1
++        }
++        waitFor(app.buttons["完成打卡"])
++        shot("今日任务完成")
++        app.buttons["完成打卡"].tap()
++        waitFor(app.buttons["确认打卡"])
++        shot("打卡-模态")
++        app.buttons["确认打卡"].tap()
++        let done = app.buttons["打卡成功 ✓"]
++        _ = done.waitForExistence(timeout: 3)
++        shot("打卡成功")
++    }
++
++    // MARK: - 4. 我的 / 静态表视图 / 统计 / 错题本 / 关于
++
++    func testMineSettingsStatsWrongBookAbout() {
++        app.launch()
++        login()
++        app.tabBars.buttons["我的"].tap()
++        waitFor(app.buttons["我的设置"])
++        shot("我的")
++
++        app.buttons["我的设置"].tap()
++        waitFor(app.navigationBars["我的设置"])
++        waitFor(app.staticTexts["每日学习目标"])
++        XCTAssertTrue(app.staticTexts["导出词库 JSON 备份"].exists)
++        shot("设置-静态表视图")
++        app.sliders.element(boundBy: 0).adjust(toNormalizedSliderPosition: 0.5)
++        app.swipeUp()
++        waitFor(app.staticTexts["关于随身记单词"])
++        shot("设置-系统信息")
++        app.staticTexts["关于随身记单词"].tap()
++        waitFor(app.navigationBars["关于"])
++        shot("关于")
++        app.navigationBars["关于"].buttons.element(boundBy: 0).tap()
++        app.navigationBars["我的设置"].buttons.element(boundBy: 0).tap()
++
++        app.buttons["学习统计与 7 天趋势"].tap()
++        waitFor(app.navigationBars["学习统计"])
++        shot("学习统计")
++        app.navigationBars["学习统计"].buttons.element(boundBy: 0).tap()
++
++        app.buttons["错题本"].tap()
++        waitFor(app.navigationBars["错题本"])
++        shot("错题本")
++        app.navigationBars["错题本"].buttons.element(boundBy: 0).tap()
++    }
++
++    func testExportShareSheet() {
++        app.launch()
++        login()
++        app.tabBars.buttons["我的"].tap()
++        app.buttons["我的设置"].tap()
++        waitFor(app.staticTexts["导出词库 JSON 备份"])
++        app.staticTexts["导出词库 JSON 备份"].tap()
++        sleep(2)
++        shot("导出-分享面板")
++        XCTAssertTrue(app.state == .runningForeground, "导出后 App 不应崩溃")
++    }
++}

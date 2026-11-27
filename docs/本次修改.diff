@@ -1,6 +1,6 @@
 diff -ruN '--exclude=docs' '--exclude=.DS_Store' a/.github/workflows/ios-test.yml b/.github/workflows/ios-test.yml
 --- a/.github/workflows/ios-test.yml	1970-01-01 00:00:00.000000000 +0000
-+++ b/.github/workflows/ios-test.yml	2026-11-27 09:45:48.772000000 +0000
++++ b/.github/workflows/ios-test.yml	2026-11-27 10:18:28.472000000 +0000
 @@ -0,0 +1,60 @@
 +# 在 GitHub 免费的 macOS 机器上编译 WordPocket 并在 iPhone 模拟器上跑单元测试。
 +# 用法：把整个 WordPocket 文件夹作为仓库根目录推到 GitHub，打开 Actions 页面即可看到结果。
@@ -63,8 +63,8 @@ diff -ruN '--exclude=docs' '--exclude=.DS_Store' a/.github/workflows/ios-test.ym
 +            xcodebuild.log
 +            screenshots
 diff -ruN '--exclude=docs' '--exclude=.DS_Store' a/WordPocket/App/AppDelegate.swift b/WordPocket/App/AppDelegate.swift
---- a/WordPocket/App/AppDelegate.swift	2026-11-27 09:45:48.748000000 +0000
-+++ b/WordPocket/App/AppDelegate.swift	2026-11-27 09:45:48.756000000 +0000
+--- a/WordPocket/App/AppDelegate.swift	2026-11-27 10:18:28.420000000 +0000
++++ b/WordPocket/App/AppDelegate.swift	2026-11-27 10:18:28.460000000 +0000
 @@ -15,12 +15,26 @@
      func application(_ application: UIApplication,
                       didFinishLaunchingWithOptions launchOptions: LaunchOptionsDictionary?) -> Bool {
@@ -93,8 +93,8 @@ diff -ruN '--exclude=docs' '--exclude=.DS_Store' a/WordPocket/App/AppDelegate.sw
          let window = UIWindow(frame: UIScreen.main.bounds)
          window.backgroundColor = Theme.background
 diff -ruN '--exclude=docs' '--exclude=.DS_Store' a/WordPocket/App/Compat.swift b/WordPocket/App/Compat.swift
---- a/WordPocket/App/Compat.swift	2026-11-27 09:45:48.748000000 +0000
-+++ b/WordPocket/App/Compat.swift	2026-11-27 09:45:48.760000000 +0000
+--- a/WordPocket/App/Compat.swift	2026-11-27 10:18:28.420000000 +0000
++++ b/WordPocket/App/Compat.swift	2026-11-27 10:18:28.460000000 +0000
 @@ -15,7 +15,9 @@
  
  // MARK: - 富文本属性键
@@ -182,8 +182,8 @@ diff -ruN '--exclude=docs' '--exclude=.DS_Store' a/WordPocket/App/Compat.swift b
 +    #endif
 +}
 diff -ruN '--exclude=docs' '--exclude=.DS_Store' a/WordPocket/Controllers/AddWordViewController.swift b/WordPocket/Controllers/AddWordViewController.swift
---- a/WordPocket/Controllers/AddWordViewController.swift	2026-11-27 09:45:48.748000000 +0000
-+++ b/WordPocket/Controllers/AddWordViewController.swift	2026-11-27 09:45:48.760000000 +0000
+--- a/WordPocket/Controllers/AddWordViewController.swift	2026-11-27 10:18:28.424000000 +0000
++++ b/WordPocket/Controllers/AddWordViewController.swift	2026-11-27 10:18:28.464000000 +0000
 @@ -56,6 +56,7 @@
      private func setupUI() {
          scrollView.translatesAutoresizingMaskIntoConstraints = false
@@ -193,8 +193,8 @@ diff -ruN '--exclude=docs' '--exclude=.DS_Store' a/WordPocket/Controllers/AddWor
  
          contentStack.axis = .vertical
 diff -ruN '--exclude=docs' '--exclude=.DS_Store' a/WordPocket/Controllers/MineViewController.swift b/WordPocket/Controllers/MineViewController.swift
---- a/WordPocket/Controllers/MineViewController.swift	2026-11-27 09:45:48.748000000 +0000
-+++ b/WordPocket/Controllers/MineViewController.swift	2026-11-27 09:45:48.764000000 +0000
+--- a/WordPocket/Controllers/MineViewController.swift	2026-11-27 10:18:28.424000000 +0000
++++ b/WordPocket/Controllers/MineViewController.swift	2026-11-27 10:18:28.464000000 +0000
 @@ -188,7 +188,7 @@
          menuCard.subviews.forEach { $0.removeFromSuperview() }
  
@@ -231,8 +231,8 @@ diff -ruN '--exclude=docs' '--exclude=.DS_Store' a/WordPocket/Controllers/MineVi
  
      @objc private func statsTapped() {
 diff -ruN '--exclude=docs' '--exclude=.DS_Store' a/WordPocket/Controllers/SettingsViewController.swift b/WordPocket/Controllers/SettingsViewController.swift
---- a/WordPocket/Controllers/SettingsViewController.swift	2026-11-27 09:45:48.748000000 +0000
-+++ b/WordPocket/Controllers/SettingsViewController.swift	2026-11-27 09:45:48.764000000 +0000
+--- a/WordPocket/Controllers/SettingsViewController.swift	2026-11-27 10:18:28.424000000 +0000
++++ b/WordPocket/Controllers/SettingsViewController.swift	2026-11-27 10:18:28.468000000 +0000
 @@ -2,293 +2,89 @@
  //  SettingsViewController.swift
  //  随身记单词
@@ -648,8 +648,8 @@ diff -ruN '--exclude=docs' '--exclude=.DS_Store' a/WordPocket/Controllers/Settin
                        message: "成功导入 \(result.added) 个单词，跳过 \(result.skipped) 个重复项。")
          } catch let error as WordStore.ImportError {
 diff -ruN '--exclude=docs' '--exclude=.DS_Store' a/WordPocket/Controllers/StatsViewController.swift b/WordPocket/Controllers/StatsViewController.swift
---- a/WordPocket/Controllers/StatsViewController.swift	2026-11-27 09:45:48.748000000 +0000
-+++ b/WordPocket/Controllers/StatsViewController.swift	2026-11-27 09:45:48.764000000 +0000
+--- a/WordPocket/Controllers/StatsViewController.swift	2026-11-27 10:18:28.424000000 +0000
++++ b/WordPocket/Controllers/StatsViewController.swift	2026-11-27 10:18:28.464000000 +0000
 @@ -215,14 +215,14 @@
          name.text = title
          name.font = Theme.bodyFont(13)
@@ -668,8 +668,8 @@ diff -ruN '--exclude=docs' '--exclude=.DS_Store' a/WordPocket/Controllers/StatsV
          let bar = UIKitCompat.makeProgressView()
          bar.progressTintColor = color
 diff -ruN '--exclude=docs' '--exclude=.DS_Store' a/WordPocket/Controllers/TodayStudyViewController.swift b/WordPocket/Controllers/TodayStudyViewController.swift
---- a/WordPocket/Controllers/TodayStudyViewController.swift	2026-11-27 09:45:48.748000000 +0000
-+++ b/WordPocket/Controllers/TodayStudyViewController.swift	2026-11-27 09:45:48.760000000 +0000
+--- a/WordPocket/Controllers/TodayStudyViewController.swift	2026-11-27 10:18:28.424000000 +0000
++++ b/WordPocket/Controllers/TodayStudyViewController.swift	2026-11-27 10:18:28.464000000 +0000
 @@ -429,7 +429,7 @@
  
      @objc private func flipTapped() {
@@ -705,8 +705,8 @@ diff -ruN '--exclude=docs' '--exclude=.DS_Store' a/WordPocket/Controllers/TodayS
              }))
          }
 diff -ruN '--exclude=docs' '--exclude=.DS_Store' a/WordPocket/Services/DictionaryService.swift b/WordPocket/Services/DictionaryService.swift
---- a/WordPocket/Services/DictionaryService.swift	2026-11-27 09:45:48.748000000 +0000
-+++ b/WordPocket/Services/DictionaryService.swift	2026-11-27 09:45:48.764000000 +0000
+--- a/WordPocket/Services/DictionaryService.swift	2026-11-27 10:18:28.424000000 +0000
++++ b/WordPocket/Services/DictionaryService.swift	2026-11-27 10:18:28.468000000 +0000
 @@ -65,7 +65,9 @@
          configuration.timeoutIntervalForRequest = AppConfig.requestTimeout
          configuration.timeoutIntervalForResource = AppConfig.requestTimeout * 2
@@ -746,7 +746,7 @@ diff -ruN '--exclude=docs' '--exclude=.DS_Store' a/WordPocket/Services/Dictionar
          completion = nil
 diff -ruN '--exclude=docs' '--exclude=.DS_Store' a/WordPocket/Settings.storyboard b/WordPocket/Settings.storyboard
 --- a/WordPocket/Settings.storyboard	1970-01-01 00:00:00.000000000 +0000
-+++ b/WordPocket/Settings.storyboard	2026-11-27 09:45:48.768000000 +0000
++++ b/WordPocket/Settings.storyboard	2026-11-27 10:18:28.472000000 +0000
 @@ -0,0 +1,343 @@
 +<?xml version="1.0" encoding="UTF-8"?>
 +<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="11762" systemVersion="16A323" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" colorMatched="YES" initialViewController="SVC-tv-001">
@@ -1092,8 +1092,8 @@ diff -ruN '--exclude=docs' '--exclude=.DS_Store' a/WordPocket/Settings.storyboar
 +    </scenes>
 +</document>
 diff -ruN '--exclude=docs' '--exclude=.DS_Store' a/WordPocket/Store/StudyStore.swift b/WordPocket/Store/StudyStore.swift
---- a/WordPocket/Store/StudyStore.swift	2026-11-27 09:45:48.748000000 +0000
-+++ b/WordPocket/Store/StudyStore.swift	2026-11-27 09:45:48.768000000 +0000
+--- a/WordPocket/Store/StudyStore.swift	2026-11-27 10:18:28.424000000 +0000
++++ b/WordPocket/Store/StudyStore.swift	2026-11-27 10:18:28.468000000 +0000
 @@ -65,10 +65,14 @@
      }
  
@@ -1112,8 +1112,8 @@ diff -ruN '--exclude=docs' '--exclude=.DS_Store' a/WordPocket/Store/StudyStore.s
          save()
      }
 diff -ruN '--exclude=docs' '--exclude=.DS_Store' a/WordPocket/Store/WordStore.swift b/WordPocket/Store/WordStore.swift
---- a/WordPocket/Store/WordStore.swift	2026-11-27 09:45:48.748000000 +0000
-+++ b/WordPocket/Store/WordStore.swift	2026-11-27 09:45:48.768000000 +0000
+--- a/WordPocket/Store/WordStore.swift	2026-11-27 10:18:28.424000000 +0000
++++ b/WordPocket/Store/WordStore.swift	2026-11-27 10:18:28.468000000 +0000
 @@ -117,7 +117,10 @@
          var buckets: [String: [Word]] = [:]
          for word in list {
@@ -1149,8 +1149,8 @@ diff -ruN '--exclude=docs' '--exclude=.DS_Store' a/WordPocket/Store/WordStore.sw
      }
  
 diff -ruN '--exclude=docs' '--exclude=.DS_Store' a/WordPocket/Views/WordCardCell.swift b/WordPocket/Views/WordCardCell.swift
---- a/WordPocket/Views/WordCardCell.swift	2026-11-27 09:45:48.752000000 +0000
-+++ b/WordPocket/Views/WordCardCell.swift	2026-11-27 09:45:48.768000000 +0000
+--- a/WordPocket/Views/WordCardCell.swift	2026-11-27 10:18:28.424000000 +0000
++++ b/WordPocket/Views/WordCardCell.swift	2026-11-27 10:18:28.472000000 +0000
 @@ -26,7 +26,7 @@
  
      // MARK: - 初始化
@@ -1170,8 +1170,8 @@ diff -ruN '--exclude=docs' '--exclude=.DS_Store' a/WordPocket/Views/WordCardCell
          phoneticLabel.font = Theme.monoFont(12)
          phoneticLabel.textColor = Theme.textSecondary
 diff -ruN '--exclude=docs' '--exclude=.DS_Store' a/WordPocket.xcodeproj/project.pbxproj b/WordPocket.xcodeproj/project.pbxproj
---- a/WordPocket.xcodeproj/project.pbxproj	2026-11-27 09:45:48.752000000 +0000
-+++ b/WordPocket.xcodeproj/project.pbxproj	2026-11-27 09:45:48.768000000 +0000
+--- a/WordPocket.xcodeproj/project.pbxproj	2026-11-27 10:18:28.424000000 +0000
++++ b/WordPocket.xcodeproj/project.pbxproj	2026-11-27 10:18:28.472000000 +0000
 @@ -42,6 +42,8 @@
  		000000000000000000000048 /* WrongBookViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000047 /* WrongBookViewController.swift */; };
  		00000000000000000000004B /* WordPocketTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000004A /* WordPocketTests.swift */; };
@@ -1405,8 +1405,8 @@ diff -ruN '--exclude=docs' '--exclude=.DS_Store' a/WordPocket.xcodeproj/project.
  /* End XCConfigurationList section */
  	};
 diff -ruN '--exclude=docs' '--exclude=.DS_Store' a/WordPocket.xcodeproj/xcshareddata/xcschemes/WordPocket.xcscheme b/WordPocket.xcodeproj/xcshareddata/xcschemes/WordPocket.xcscheme
---- a/WordPocket.xcodeproj/xcshareddata/xcschemes/WordPocket.xcscheme	2026-11-27 09:45:48.752000000 +0000
-+++ b/WordPocket.xcodeproj/xcshareddata/xcschemes/WordPocket.xcscheme	2026-11-27 09:45:48.768000000 +0000
+--- a/WordPocket.xcodeproj/xcshareddata/xcschemes/WordPocket.xcscheme	2026-11-27 10:18:28.424000000 +0000
++++ b/WordPocket.xcodeproj/xcshareddata/xcschemes/WordPocket.xcscheme	2026-11-27 10:18:28.472000000 +0000
 @@ -1,8 +1,17 @@
  <?xml version="1.0" encoding="UTF-8"?>
 -<Scheme LastUpgradeVersion = "0830" version = "1.3">
@@ -1534,8 +1534,8 @@ diff -ruN '--exclude=docs' '--exclude=.DS_Store' a/WordPocket.xcodeproj/xcshared
 +   </ArchiveAction>
 +</Scheme>
 diff -ruN '--exclude=docs' '--exclude=.DS_Store' a/WordPocketTests/WordPocketTests.swift b/WordPocketTests/WordPocketTests.swift
---- a/WordPocketTests/WordPocketTests.swift	2026-11-27 09:45:48.752000000 +0000
-+++ b/WordPocketTests/WordPocketTests.swift	2026-11-27 09:45:48.772000000 +0000
+--- a/WordPocketTests/WordPocketTests.swift	2026-11-27 10:18:28.424000000 +0000
++++ b/WordPocketTests/WordPocketTests.swift	2026-11-27 10:18:28.472000000 +0000
 @@ -179,7 +179,7 @@
      func testRegisterValidation() {
          // 用 UUID 生成唯一用户名，避免重复运行时与历史数据冲突
@@ -1558,7 +1558,7 @@ diff -ruN '--exclude=docs' '--exclude=.DS_Store' a/WordPocketTests/WordPocketTes
          return letters.map { WordSection(letter: $0, words: buckets[$0] ?? []) }
 diff -ruN '--exclude=docs' '--exclude=.DS_Store' a/WordPocketUITests/Info.plist b/WordPocketUITests/Info.plist
 --- a/WordPocketUITests/Info.plist	1970-01-01 00:00:00.000000000 +0000
-+++ b/WordPocketUITests/Info.plist	2026-11-27 09:45:48.772000000 +0000
++++ b/WordPocketUITests/Info.plist	2026-11-27 10:18:28.476000000 +0000
 @@ -0,0 +1,22 @@
 +<?xml version="1.0" encoding="UTF-8"?>
 +<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -1584,8 +1584,8 @@ diff -ruN '--exclude=docs' '--exclude=.DS_Store' a/WordPocketUITests/Info.plist 
 +</plist>
 diff -ruN '--exclude=docs' '--exclude=.DS_Store' a/WordPocketUITests/WordPocketUITests.swift b/WordPocketUITests/WordPocketUITests.swift
 --- a/WordPocketUITests/WordPocketUITests.swift	1970-01-01 00:00:00.000000000 +0000
-+++ b/WordPocketUITests/WordPocketUITests.swift	2026-11-27 09:45:48.772000000 +0000
-@@ -0,0 +1,317 @@
++++ b/WordPocketUITests/WordPocketUITests.swift	2026-11-27 10:18:28.476000000 +0000
+@@ -0,0 +1,324 @@
 +//
 +//  WordPocketUITests.swift
 +//  随身记单词 - 界面自动化测试（XCUITest）
@@ -1807,8 +1807,15 @@ diff -ruN '--exclude=docs' '--exclude=.DS_Store' a/WordPocketUITests/WordPocketU
 +        let table = app.tables.element(boundBy: 0)
 +        waitFor(table)
 +        let start = Date()
-+        for _ in 0..<8 { table.swipeUp(velocity: .fast) }
-+        for _ in 0..<8 { table.swipeDown(velocity: .fast) }
++        // CI 模拟器较慢时，快速滑动偶尔会被识别成点击而进入详情页；遇到就先返回再继续滑
++        func backToListIfNeeded() {
++            let detail = app.navigationBars["单词详情"]
++            if detail.exists { detail.buttons.element(boundBy: 0).tap() }
++            waitFor(app.navigationBars["全部词库"])
++        }
++        for _ in 0..<8 { backToListIfNeeded(); app.tables.element(boundBy: 0).swipeUp(velocity: .fast) }
++        for _ in 0..<8 { backToListIfNeeded(); app.tables.element(boundBy: 0).swipeDown(velocity: .fast) }
++        backToListIfNeeded()
 +        let elapsed = Date().timeIntervalSince(start)
 +        shot("324条词库滚动后")
 +        print("UITEST_SCROLL 16 次快速滑动耗时 \(elapsed) 秒")

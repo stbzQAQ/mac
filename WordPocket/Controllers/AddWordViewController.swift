@@ -56,6 +56,7 @@ final class AddWordViewController: UIViewController, UITextFieldDelegate {
     private func setupUI() {
         scrollView.translatesAutoresizingMaskIntoConstraints = false
         scrollView.alwaysBounceVertical = true
+        scrollView.keyboardDismissMode = .onDrag   // 下拉收起键盘，避免键盘挡住「保存到词库」
         view.addSubview(scrollView)
 
         contentStack.axis = .vertical

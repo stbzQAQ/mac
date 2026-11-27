@@ -100,9 +100,9 @@ class WordPocketUITests: XCTestCase {
         waitFor(app.tabBars.buttons["我的"])
 
         app.tabBars.buttons["我的"].tap()
-        waitFor(app.staticTexts["退出登录"])
+        waitFor(app.buttons["退出登录"])
         shot("我的-普通用户")
-        app.staticTexts["退出登录"].tap()
+        app.buttons["退出登录"].tap()
         let alert = app.alerts["退出登录"]
         waitFor(alert)
         alert.buttons["确定"].tap()
@@ -175,7 +175,7 @@ class WordPocketUITests: XCTestCase {
         closeAlert("无法保存")                       // 拼写为空
 
         type(app.textFields.element(boundBy: 0), "zephyr")
-        type(app.textFields.element(boundBy: 2), "n. 和风")
+        type(app.textFields.element(boundBy: 2), "n. 和风\n")   // 回车收起键盘
         app.buttons["保存到词库"].tap()
         waitFor(app.navigationBars["全部词库"])
         let search = app.searchFields.element(boundBy: 0)
@@ -188,7 +188,7 @@ class WordPocketUITests: XCTestCase {
         app.navigationBars["全部词库"].buttons.element(boundBy: app.navigationBars["全部词库"].buttons.count - 1).tap()
         waitFor(app.navigationBars["添加单词"])
         type(app.textFields.element(boundBy: 0), "abandon")
-        type(app.textFields.element(boundBy: 2), "v. 放弃")
+        type(app.textFields.element(boundBy: 2), "v. 放弃\n")
         app.buttons["保存到词库"].tap()
         closeAlert("重复添加")
         app.navigationBars["添加单词"].buttons["取消"].tap()
@@ -274,10 +274,10 @@ class WordPocketUITests: XCTestCase {
         app.launch()
         login()
         app.tabBars.buttons["我的"].tap()
-        waitFor(app.staticTexts["我的设置（静态表视图）"])
+        waitFor(app.buttons["我的设置"])
         shot("我的")
 
-        app.staticTexts["我的设置（静态表视图）"].tap()
+        app.buttons["我的设置"].tap()
         waitFor(app.navigationBars["我的设置"])
         waitFor(app.staticTexts["每日学习目标"])
         XCTAssertTrue(app.staticTexts["导出词库 JSON 备份"].exists)
@@ -292,12 +292,12 @@ class WordPocketUITests: XCTestCase {
         app.navigationBars["关于"].buttons.element(boundBy: 0).tap()
         app.navigationBars["我的设置"].buttons.element(boundBy: 0).tap()
 
-        app.staticTexts["学习统计与 7 天趋势"].tap()
+        app.buttons["学习统计与 7 天趋势"].tap()
         waitFor(app.navigationBars["学习统计"])
         shot("学习统计")
         app.navigationBars["学习统计"].buttons.element(boundBy: 0).tap()
 
-        app.staticTexts["错题本"].tap()
+        app.buttons["错题本"].tap()
         waitFor(app.navigationBars["错题本"])
         shot("错题本")
         app.navigationBars["错题本"].buttons.element(boundBy: 0).tap()
@@ -307,7 +307,7 @@ class WordPocketUITests: XCTestCase {
         app.launch()
         login()
         app.tabBars.buttons["我的"].tap()
-        app.staticTexts["我的设置（静态表视图）"].tap()
+        app.buttons["我的设置"].tap()
         waitFor(app.staticTexts["导出词库 JSON 备份"])
         app.staticTexts["导出词库 JSON 备份"].tap()
         sleep(2)

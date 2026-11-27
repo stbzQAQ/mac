@@ -188,7 +188,7 @@ final class MineViewController: UIViewController {
         menuCard.subviews.forEach { $0.removeFromSuperview() }
 
         let entries: [(String, String, Selector)] = [
-            ("⚙️", "我的设置（静态表视图）", #selector(settingsTapped)),
+            ("⚙️", "我的设置", #selector(settingsTapped)),
             ("📈", "学习统计与 7 天趋势", #selector(statsTapped)),
             ("📕", "错题本", #selector(wrongBookTapped))
         ]
@@ -245,6 +245,7 @@ final class MineViewController: UIViewController {
         row.layoutMargins = UIEdgeInsets(top: 14, left: 0, bottom: 14, right: 0)
 
         let button = UIButton(type: .custom)
+        button.accessibilityLabel = title     // 整行是一个按钮，VoiceOver 和界面测试按标题找到它
         button.translatesAutoresizingMaskIntoConstraints = false
         button.addTarget(self, action: action, for: .touchUpInside)
         row.addSubview(button)
